@@ -144,21 +144,39 @@ adb shell "ls -l '/storage/emulated/0/DCIM'" || true
 echo "== funciones nuevas"
 bash "$(dirname "$0")/features.sh" || echo "las pruebas de funciones fallaron"
 
-echo "== cola de ordenes de punta a punta"
-# La app programa un trabajo al abrirse; si no corrio, se fuerza.
-adb shell cmd jobscheduler run -f com.voyagerfiles 4102 || true
-sleep 25
-if adb shell "[ -d '/storage/emulated/0/PruebaCola' ]"; then
-  echo "COLA: la carpeta PruebaCola existe en el aparato"
-  echo "COLA: carpeta_creada=si"
+echo "== cola de ordenes de punta a punta (Worker de prueba, aparato emulador)"
+BASE2=https://archivos-cola2.cesarronier.workers.dev
+ADMIN2=prueba-admin-cola2
+# Dos ordenes: una dirigida al aparato "emulador" (esta app) y otra a otro aparato, que NO
+# se debe ejecutar aqui. Asi se prueba tambien que las ordenes no se cruzan entre aparatos.
+ID_E=$(curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' \
+  -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaDispositivo"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' \
+  "$BASE2/orden" | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))")
+ID_O=$(curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' \
+  -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaOtroAparato"},{"que":"confirmado"}],"dispositivo":"otro-aparato","confirmado":true}' \
+  "$BASE2/orden" | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))")
+echo "COLA: orden para el emulador=$ID_E  orden para otro aparato=$ID_O"
+# La app revisa la cola al abrirse; se fuerza tambien la revision periodica por si acaso.
+adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
+sleep 8
+adb shell cmd jobscheduler run -f com.voyagerfiles 4101 || true
+sleep 20
+if adb shell "[ -d '/storage/emulated/0/PruebaDispositivo' ]"; then
+  echo "COLA: la orden del emulador se ejecuto (carpeta creada)=si"
 else
-  echo "COLA: la carpeta PruebaCola NO existe en el aparato"
-  echo "COLA: carpeta_creada=no"
+  echo "COLA: la orden del emulador se ejecuto (carpeta creada)=no"
 fi
+if adb shell "[ -d '/storage/emulated/0/PruebaOtroAparato' ]"; then
+  echo "COLA: la orden de otro aparato NO se ejecuto=no (se ejecuto, esta mal)"
+else
+  echo "COLA: la orden de otro aparato NO se ejecuto=si"
+fi
+echo "--- recibo de la orden del emulador:"
+curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$ID_E" | head -c 500; echo
+echo "--- recibo de la orden de otro aparato (debe decir no existe):"
+curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$ID_O" | head -c 200; echo
 echo "--- lineas del gestor en el registro:"
-grep -h "Gestor" "$dest/logcat.txt" | tail -15 || true
-echo "--- ordenes vistas por el aparato (GET /ordenes):"
-adb shell "ls -l '/storage/emulated/0/PruebaCola'" 2>&1 | head -5 || true
+grep -h "Gestor" "$dest/logcat.txt" | tail -10 || true
 
 echo "== siembra de Koofr"
 grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"

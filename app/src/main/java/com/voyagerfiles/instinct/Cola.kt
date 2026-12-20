@@ -48,6 +48,8 @@ object Cola {
             connectTimeout = ESPERA_CONEXION_MS
             readTimeout = ESPERA_LECTURA_MS
             setRequestProperty("x-clave", Claves.CLAVE_APARATO)
+            // Con esto la cola sabe de que aparato viene la consulta y le entrega solo lo suyo.
+            setRequestProperty("x-dispositivo", Claves.DISPOSITIVO)
             setRequestProperty("accept", "application/json")
             if (cuerpo != null) {
                 doOutput = true
