@@ -17,7 +17,8 @@ abrir_app() {
 
 echo "== FUNCION 1: papelera (borrar y restaurar)"
 abrir_app
-adb shell "echo 'archivo de prueba' > '/storage/emulated/0/borrame.txt'" || true
+archivo=/storage/emulated/0/borrame.txt
+adb shell "echo 'archivo de prueba' > '$archivo'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 4
 seleccion=no
@@ -30,21 +31,20 @@ done
 ui captura "$dest/f1-seleccion.png"
 borrado=no
 if [ "$seleccion" = si ]; then
-  if ui tocar "^(Borrar|Delete)$"; then
+  if ui tocar "^(Borrar)$"; then
     sleep 2
-    if ui tocar "^(Borrar|Delete|Mover a la papelera)$"; then
-      sleep 3
-      borrado=si
+    ui captura "$dest/f1-dialogo.png"
+    if ui tocar "Mover a la papelera"; then
+      sleep 4
+      # Prueba dura: el archivo tiene que desaparecer del almacenamiento.
+      if adb shell "[ ! -f '$archivo' ]"; then borrado=si; fi
     fi
   fi
 fi
 ui captura "$dest/f1-borrado.png"
-ui tocar "^(Atras|Back)$" || adb shell input keyevent 4
-sleep 2
-if ! ui tocar "^(Basura|Trash)$"; then
-  sleep 2
-  ui tocar "^(Basura|Trash)$" || true
-fi
+# La basura esta en la pantalla de inicio, no dentro de la carpeta.
+abrir_app
+ui tocar "^(Basura)$" || true
 sleep 3
 ui captura "$dest/f1-papelera.png"
 aparece=no
@@ -53,11 +53,11 @@ if ui existe "borrame.txt"; then
   aparece=si
   if ui mantener "borrame.txt"; then
     sleep 2
-    ui tocar "^(Restaurar|Restore)$" || true
-    sleep 3
+    ui tocar "Restaurar" || true
+    sleep 4
   fi
   ui captura "$dest/f1-restaurado.png"
-  if adb shell "[ -f '/storage/emulated/0/borrame.txt' ]"; then restaurado=si; fi
+  if adb shell "[ -f '$archivo' ]"; then restaurado=si; fi
 fi
 echo "F1 papelera: seleccion=$seleccion borrado=$borrado aparece_en_papelera=$aparece restaurado=$restaurado"
 if [ "$seleccion" = si ] && [ "$borrado" = si ] && [ "$aparece" = si ] && [ "$restaurado" = si ]; then
@@ -65,7 +65,6 @@ if [ "$seleccion" = si ] && [ "$borrado" = si ] && [ "$aparece" = si ] && [ "$re
 else
   echo "F1 papelera: NO funciona entera"
 fi
-adb shell input keyevent 4 || true
 
 echo "== FUNCION 2: comprimir video"
 abrir_app

@@ -101,16 +101,25 @@ def captura(destino):
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "dump"
+    # El codigo de salida importa: las pruebas usan "if ui tocar ..." para saber si de
+    # verdad encontro y toco lo que buscaba. Si siempre saliera 0, todo daria por bueno.
     if cmd == "existe":
-        print("si" if existe(sys.argv[2]) else "no")
+        hay = existe(sys.argv[2])
+        print("si" if hay else "no")
+        sys.exit(0 if hay else 1)
     elif cmd == "tocar":
-        print("ok" if tocar_texto(sys.argv[2]) else "fallo")
+        hecho = tocar_texto(sys.argv[2])
+        print("ok" if hecho else "fallo")
+        sys.exit(0 if hecho else 1)
     elif cmd == "mantener":
         n = esperar(sys.argv[2])
-        print("ok" if n is not None and mantener(n) else "fallo")
+        hecho = n is not None and mantener(n)
+        print("ok" if hecho else "fallo")
+        sys.exit(0 if hecho else 1)
     elif cmd == "captura":
         captura(sys.argv[2])
         print("ok")
+        sys.exit(0)
     else:
         root = dump()
         for n in nodos(root):

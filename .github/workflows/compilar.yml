@@ -272,7 +272,7 @@ jobs:
           cp -f "$origen"/pantalla-explorar.png . 2>/dev/null || true
           cp -f "$origen"/pantalla-carpeta.png . 2>/dev/null || true
           cp -f "$origen"/pantalla-conexiones.png . 2>/dev/null || true
-          for f in f1-seleccion f1-borrado f1-papelera f1-restaurado f2-lista f2-dialogo f2-hecho f2-reproduce f3-antes f3-contrasena f3-pide-contrasena; do
+          for f in f1-seleccion f1-dialogo f1-borrado f1-papelera f1-restaurado f2-lista f2-dialogo f2-hecho f2-reproduce f3-antes f3-contrasena f3-pide-contrasena; do
             cp -f "$origen"/$f.png . 2>/dev/null || true
           done
           cp -f "$origen"/pantalla-clasica.png . 2>/dev/null || true
