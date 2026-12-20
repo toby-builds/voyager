@@ -60,8 +60,23 @@ fun ComprimirVideoDialog(
         Triple(stringResource(R.string.comprimir_calidad_baja), 854, 1200),
     )
     val elegida = opciones[calidad]
-    val segundos = (medidas.third / 1000.0).coerceAtLeast(1.0)
-    val estimado = (elegida.third * 1000L / 8L * segundos).toLong()
+    val estimado = remember(calidad, archivo.path) {
+        val (anchoOriginal, altoOriginal, durMs) = medidas
+        val escala = if (maxOf(anchoOriginal, altoOriginal) > 0) {
+            minOf(1f, elegida.second.toFloat() / maxOf(anchoOriginal, altoOriginal))
+        } else 1f
+        val ancho = ((anchoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
+        val alto = ((altoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
+        val bits = CompresorVideo.bitrateObjetivo(
+            entrada = origen,
+            opciones = CompresorVideo.Opciones(ladoMaximo = elegida.second, bitrateKbps = elegida.third),
+            ancho = ancho,
+            alto = alto,
+            duracionMs = durMs
+        )
+        val segundos = (durMs / 1000.0).coerceAtLeast(1.0)
+        (bits / 8.0 * segundos).toLong()
+    }
 
     AlertDialog(
         onDismissRequest = { if (!trabajando) onCerrar() },
@@ -154,8 +169,10 @@ fun ComprimirVideoDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onCerrar, enabled = !trabajando) {
-                Text(stringResource(R.string.action_cancel))
+            if (!trabajando) {
+                TextButton(onClick = onCerrar) {
+                    Text(stringResource(R.string.action_cancel))
+                }
             }
         }
     )

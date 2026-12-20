@@ -39,6 +39,29 @@ object CompresorVideo {
         }
     }
 
+    /**
+     * Bitrate de salida, en bits por segundo. Toma el menor entre el techo de la calidad elegida,
+     * lo que pide el tamano de la imagen y lo que ya trae el original (medido por el peso del
+     * archivo y su duracion, que es mas confiable que el dato que trae el propio video).
+     */
+    fun bitrateObjetivo(
+        entrada: File,
+        opciones: Opciones,
+        ancho: Int,
+        alto: Int,
+        duracionMs: Long
+    ): Long {
+        val porMeta = bitrateFuente(entrada).toLong()
+        val porArchivo = if (duracionMs > 0) entrada.length() * 8_000L / duracionMs else 0L
+        val fuente = when {
+            porMeta > 0 && porArchivo > 0 -> minOf(porMeta, porArchivo)
+            else -> maxOf(porMeta, porArchivo)
+        }
+        val porPixeles = (ancho.toLong() * alto.toLong() * opciones.fps * 0.10).toLong()
+        val techo = minOf(opciones.bitrateKbps * 1000L, maxOf(200_000L, porPixeles))
+        return if (fuente > 0) minOf(techo, maxOf(150_000L, (fuente * 0.6).toLong())) else techo
+    }
+
     fun medir(archivo: File): Triple<Int, Int, Long> {
         val r = MediaMetadataRetriever()
         return try {
@@ -76,12 +99,7 @@ object CompresorVideo {
 
         // Bitrate: el techo de la calidad elegida, medido en bits por pixel, y nunca por encima
         // de lo que ya trae el video. Asi el resultado siempre pesa menos que el original.
-        val fuenteBits = bitrateFuente(entrada)
-        val porPixeles = (ancho.toLong() * alto.toLong() * opciones.fps * 0.10).toLong()
-        var objetivoBits = minOf(opciones.bitrateKbps * 1000L, maxOf(200_000L, porPixeles))
-        if (fuenteBits > 0) {
-            objetivoBits = minOf(objetivoBits, maxOf(150_000L, (fuenteBits * 0.6).toLong()))
-        }
+        val objetivoBits = bitrateObjetivo(entrada, opciones, ancho, alto, duracionMs)
 
         val extractor = MediaExtractor()
         extractor.setDataSource(entrada.absolutePath)

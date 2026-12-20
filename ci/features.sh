@@ -73,11 +73,15 @@ if adb shell "[ -f '$video' ]"; then
     sleep 2
     ui captura "$dest/f2-dialogo.png"
     if ui tocar "^(Comprimir)$"; then
-      for i in $(seq 1 24); do
+      # Esperar a que el dialogo diga que termino (o que fallo), no solo a que exista el archivo.
+      for i in $(seq 1 60); do
         sleep 5
-        if adb shell "[ -f '/storage/emulated/0/DCIM/prueba-video-comprimido.mp4' ]"; then break; fi
+        if ui dump | grep -qE "Video comprimido|No se pudo comprimir"; then break; fi
       done
+      sleep 2
       ui captura "$dest/f2-hecho.png"
+      echo "--- lo que dice el dialogo:"
+      ui dump | grep -oE "(Video comprimido|No se pudo comprimir)[^\"]{0,80}" | head -3
       original=$(adb shell "stat -c %s '$video'" | tr -d '\r')
       comprimido=$(adb shell "stat -c %s '/storage/emulated/0/DCIM/prueba-video-comprimido.mp4'" 2>/dev/null | tr -d '\r')
       echo "F2 video: original=$original comprimido=$comprimido"
