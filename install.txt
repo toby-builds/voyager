@@ -12,28 +12,41 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 08:07 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 08:07 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 08:07 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 08:07 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 08:07 app
--rw-r--r-- 1 runner runner   284 Dec 20 08:07 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 08:07 ci
--rw-r--r-- 1 runner runner   458 Dec 20 08:07 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 08:07 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 08:07 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 08:07 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 08:07 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 08:07 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 08:07 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 08:07 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 08:07 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 08:07 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 11:07 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 11:07 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 11:07 README.md
+drwxr-xr-x 2 runner runner  4096 Dec 20 11:07 apk
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:07 app
+-rw-r--r-- 1 runner runner   284 Dec 20 11:07 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 11:07 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 11:07 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 11:07 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:07 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:07 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 11:07 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 11:07 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 11:07 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:07 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 11:07 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 11:07 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
-* daemon started successfully
+ADB server didn't ACK
+Full server startup log: /tmp/adb.1001.log
+Server had pid: 2798
+--- adb starting (pid 2798) ---
+12-20 11:08:55.981  2798  2798 I adb     : main.cpp:65 Android Debug Bridge version 1.0.41
+12-20 11:08:55.981  2798  2798 I adb     : main.cpp:65 Version 37.0.3-16887417
+12-20 11:08:55.981  2798  2798 I adb     : main.cpp:65 Installed as /usr/local/lib/android/sdk/platform-tools/adb
+12-20 11:08:55.981  2798  2798 I adb     : main.cpp:65 Running on Linux 7.0.0-1020-azure (x86_64)
+12-20 11:08:55.981  2798  2798 I adb     : main.cpp:65 
+12-20 11:08:56.483  2798  2798 F adb     : main.cpp:172 could not install *smartsocket* listener: Address already in use
+
+* failed to start daemon
+error: cannot connect to daemon
+restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
--rw-r--r-- 1 runner runner 16218969 Dec 20 08:07 /home/runner/work/voyager/voyager/apk/app-release.apk
-3860d78d9b14e09844b175eb3ebf9238367058b2f99c5fd48d81570d2617a918  /home/runner/work/voyager/voyager/apk/app-release.apk
+-rw-r--r-- 1 runner runner 16218969 Dec 20 11:07 /home/runner/work/voyager/voyager/apk/app-release.apk
+be839030930ab47de54d048647d27edfb3adf7e898a8dfa8a6d70174e802306c  /home/runner/work/voyager/voyager/apk/app-release.apk
 Performing Streamed Install
 Success
 
@@ -76,9 +89,9 @@ GET /ordenes con la clave del aparato: 200
 pendientes: 0
 + adb logcat -d -v threadtime
 + ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 206002 Dec 20 08:09 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner 157229 Dec 20 08:09 /home/runner/work/_temp/prueba/pantalla-conexiones.png
--rw-r--r-- 1 runner runner 163528 Dec 20 08:08 /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner 202399 Dec 20 11:09 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner 156173 Dec 20 11:09 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner 163221 Dec 20 11:09 /home/runner/work/_temp/prueba/pantalla-explorar.png
 + echo '== video de prueba'
 == video de prueba
 + adb shell 'mkdir -p '\''/storage/emulated/0/DCIM'\'''
@@ -87,12 +100,12 @@ pendientes: 0
 + '[' '!' -f ci/prueba-video.mp4 ']'
 + '[' -f ci/prueba-video.mp4 ']'
 + adb push ci/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4
-ci/prueba-video.mp4: 1 file pushed, 0 skipped. 11.5 MB/s (422920 bytes in 0.035s)
+ci/prueba-video.mp4: 1 file pushed, 0 skipped. 10.8 MB/s (422920 bytes in 0.037s)
 + echo 'video de prueba copiado al aparato'
 video de prueba copiado al aparato
 + adb shell 'ls -l '\''/storage/emulated/0/DCIM'\'''
 total 420
--rw-rw---- 1 u0_a133 media_rw 422920 2026-12-20 08:07 prueba-video.mp4
+-rw-rw---- 1 u0_a128 media_rw 422920 2026-12-20 11:07 prueba-video.mp4
 + echo '== funciones nuevas'
 == funciones nuevas
 ++ dirname ci/probar.sh
@@ -194,11 +207,32 @@ Cancelar
 Guardar
 F3 carpeta: se protegio=si pide_contrasena=si se_ve_el_contenido=no
 F3 carpeta: pide la contrasena y no deja ver el contenido
++ echo '== cola de ordenes de punta a punta'
+== cola de ordenes de punta a punta
++ adb shell cmd jobscheduler run -f com.voyagerfiles 4102
+Could not find job 4102 in package com.voyagerfiles / user 0
++ true
++ sleep 25
++ adb shell '[ -d '\''/storage/emulated/0/PruebaCola'\'' ]'
++ echo 'COLA: la carpeta PruebaCola existe en el aparato'
+COLA: la carpeta PruebaCola existe en el aparato
++ echo 'COLA: carpeta_creada=si'
+COLA: carpeta_creada=si
++ echo '--- lineas del gestor en el registro:'
+--- lineas del gestor en el registro:
++ grep -h Gestor /home/runner/work/_temp/prueba/logcat.txt
++ tail -15
+12-20 11:08:59.898  2345  2345 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
++ echo '--- ordenes vistas por el aparato (GET /ordenes):'
+--- ordenes vistas por el aparato (GET /ordenes):
++ adb shell 'ls -l '\''/storage/emulated/0/PruebaCola'\'''
++ head -5
+total 0
 + echo '== siembra de Koofr'
 == siembra de Koofr
 + grep -h 'Koofr sembrado' /home/runner/work/_temp/prueba/logcat.txt
 + tail -3
-12-20 08:08:37.287  2369  2369 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 11:08:59.898  2345  2345 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
