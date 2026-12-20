@@ -60,7 +60,7 @@ if adb shell "[ -f '$video' ]"; then
   sleep 3
   ui captura "$dest/f2-lista.png"
   # abrir el menu de la fila del video
-  ui tocar "Mas opciones para prueba-video.mp4|More options for prueba-video.mp4"
+  ui tocar "opciones para prueba-video\\.mp4"
   sleep 2
   if ui tocar "Comprimir video"; then
     sleep 2
@@ -92,7 +92,7 @@ adb shell "mkdir -p '/storage/emulated/0/Protegida'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 3
 ui captura "$dest/f3-antes.png"
-ui tocar "Mas opciones para Protegida|More options for Protegida"
+ui tocar "opciones para Protegida"
 sleep 2
 if ui tocar "Proteger carpeta"; then
   sleep 2
