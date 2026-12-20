@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.voyagerfiles.viewmodel.StorageAnalysisViewModel
 import com.voyagerfiles.viewmodel.FileBrowserViewModel
 import com.voyagerfiles.data.repository.LocalTrashManager
+import com.voyagerfiles.instinct.Koofr
 import com.voyagerfiles.instinct.Programacion
 import com.voyagerfiles.viewmodel.TransferOperationController
 import kotlinx.coroutines.CoroutineScope
@@ -27,6 +28,8 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         super.onCreate()
         // Cola de ordenes: una pasada al abrir y luego cada 15 minutos.
         runCatching { Programacion.programar(this) }
+        // Koofr como ubicacion, sembrado una sola vez (sin contrasena: se escribe en la app).
+        runCatching { Koofr.sembrar(this) }
         // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
         arranque.launch {
             runCatching {
