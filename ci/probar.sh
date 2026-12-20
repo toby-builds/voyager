@@ -155,3 +155,4 @@ pkill -f crashpad_handler || true
 echo "crashpad_handler restantes: $(pgrep -fc crashpad_handler || echo 0)"
 trap - ERR
 enviar prueba_ok
+# Nota: el commit vacio no dispara la corrida; este cambio es para relanzarla.
