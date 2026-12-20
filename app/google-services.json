@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "873968048743",
+    "project_id": "calendario-toby",
+    "storage_bucket": "calendario-toby.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:873968048743:android:f10f3bf04c11dd3e5d52c2",
+        "android_client_info": {
+          "package_name": "com.voyagerfiles"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOoqqg7WoJAsIrg-3t-IHCb1t-Ig4MuHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
