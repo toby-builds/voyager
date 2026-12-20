@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.voyagerfiles.R
+import com.voyagerfiles.util.NombresEnEspanol
 import com.voyagerfiles.data.model.FileItem
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -80,7 +81,7 @@ fun FileGridItem(
             FileThumbnailOrIcon(file = file, iconSize = 48.dp, remoteImages = remoteImages)
 
             Text(
-                text = file.name,
+                text = NombresEnEspanol.de(file.name, file.isDirectory),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

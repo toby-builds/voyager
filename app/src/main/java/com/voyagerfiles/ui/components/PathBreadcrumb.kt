@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.voyagerfiles.util.NombresEnEspanol
 
 @Composable
 fun PathBreadcrumb(
@@ -53,7 +54,7 @@ fun PathBreadcrumb(
             val targetPath = "/" + parts.subList(0, index + 1).joinToString("/")
             val isLast = index == parts.lastIndex
             Text(
-                text = part,
+                text = NombresEnEspanol.deCarpeta(part),
                 style = MaterialTheme.typography.labelLarge,
                 color = if (isLast) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.primary,

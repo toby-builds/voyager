@@ -86,7 +86,7 @@ video=/storage/emulated/0/DCIM/prueba-video.mp4
 if adb shell "[ -f '$video' ]"; then
   ui tocar "Internal shared storage|Almacenamiento interno"
   sleep 3
-  ui tocar "^(DCIM)$"
+  ui tocar "^(Cámara|Camara|DCIM)$"
   sleep 3
   ui captura "$dest/f2-lista.png"
   # abrir el menu de la fila del video

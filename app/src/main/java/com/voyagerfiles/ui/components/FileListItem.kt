@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.voyagerfiles.R
+import com.voyagerfiles.util.NombresEnEspanol
 import com.voyagerfiles.data.model.FileItem
 import java.text.DateFormat
 
@@ -150,7 +151,7 @@ fun FileListItem(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        text = file.name,
+                        text = NombresEnEspanol.de(file.name, file.isDirectory),
                         style = nameStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
