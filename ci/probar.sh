@@ -157,6 +157,10 @@ adb push "$dest/prueba-lector.docx" /storage/emulated/0/Download/prueba-lector.d
 adb shell ls -l /storage/emulated/0/Download || true
 
 echo "== lector de PDF dentro del gestor"
+# Volver a entrar al almacenamiento interno: despues de las capturas de conexiones la app
+# se queda en la pantalla principal y desde ahi no hay "Descargas" que tocar.
+adb shell input tap 540 495 || true
+sleep 5
 python3 ci/tocar.py "Descarg" --captura "$dest/pantalla-descargas.png" --espera 4 || true
 python3 ci/tocar.py "prueba-lector.pdf" --captura "$dest/pantalla-pdf.png" --espera 6 || true
 adb exec-out screencap -p > "$dest/pantalla-pdf.png" || true
