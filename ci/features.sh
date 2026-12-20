@@ -20,37 +20,50 @@ abrir_app
 adb shell "echo 'archivo de prueba' > '/storage/emulated/0/borrame.txt'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 4
-if ui mantener "borrame.txt"; then
-  sleep 2
-  ui captura "$dest/f1-seleccion.png"
+seleccion=no
+for intento in 1 2 3; do
+  if ui mantener "borrame.txt"; then seleccion=si; break; fi
+  sleep 3
+  ui tocar "Internal shared storage|Almacenamiento interno" || true
+  sleep 3
+done
+ui captura "$dest/f1-seleccion.png"
+borrado=no
+if [ "$seleccion" = si ]; then
   if ui tocar "^(Borrar|Delete)$"; then
     sleep 2
-    ui tocar "^(Borrar|Delete|Mover a la papelera)$"
-    sleep 3
+    if ui tocar "^(Borrar|Delete|Mover a la papelera)$"; then
+      sleep 3
+      borrado=si
+    fi
   fi
 fi
 ui captura "$dest/f1-borrado.png"
 ui tocar "^(Atras|Back)$" || adb shell input keyevent 4
 sleep 2
-ui tocar "^(Basura|Trash)$"
+if ! ui tocar "^(Basura|Trash)$"; then
+  sleep 2
+  ui tocar "^(Basura|Trash)$" || true
+fi
 sleep 3
 ui captura "$dest/f1-papelera.png"
+aparece=no
+restaurado=no
 if ui existe "borrame.txt"; then
-  echo "F1 papelera: el archivo aparece en la papelera"
-  echo "papelera_aparece=si" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+  aparece=si
   if ui mantener "borrame.txt"; then
     sleep 2
-    ui tocar "^(Restaurar|Restore)$"
+    ui tocar "^(Restaurar|Restore)$" || true
     sleep 3
   fi
   ui captura "$dest/f1-restaurado.png"
-  if adb shell "[ -f '/storage/emulated/0/borrame.txt' ]"; then
-    echo "F1 papelera: restaurado en su sitio"
-  else
-    echo "F1 papelera: NO se restauro en su sitio"
-  fi
+  if adb shell "[ -f '/storage/emulated/0/borrame.txt' ]"; then restaurado=si; fi
+fi
+echo "F1 papelera: seleccion=$seleccion borrado=$borrado aparece_en_papelera=$aparece restaurado=$restaurado"
+if [ "$seleccion" = si ] && [ "$borrado" = si ] && [ "$aparece" = si ] && [ "$restaurado" = si ]; then
+  echo "F1 papelera: funciona entera"
 else
-  echo "F1 papelera: no se pudo comprobar (no aparece en la papelera)"
+  echo "F1 papelera: NO funciona entera"
 fi
 adb shell input keyevent 4 || true
 
@@ -82,32 +95,26 @@ if adb shell "[ -f '$video' ]"; then
       ui captura "$dest/f2-hecho.png"
       echo "--- lo que dice el dialogo:"
       ui dump | grep -oE "(Video comprimido|No se pudo comprimir)[^\"]{0,80}" | head -3
+      dialogo=no
       if ui dump | grep -q "Video comprimido"; then
-        echo "F2 video: el dialogo dice Video comprimido=si"
-      else
-        echo "F2 video: el dialogo dice Video comprimido=no (se quedo a medias o fallo)"
+        dialogo=si
       fi
+      echo "F2 video: el dialogo dice Video comprimido=$dialogo"
       original=$(adb shell "stat -c %s '$video'" | tr -d '\r')
       comprimido=$(adb shell "stat -c %s '/storage/emulated/0/DCIM/prueba-video-comprimido.mp4'" 2>/dev/null | tr -d '\r')
       echo "F2 video: original=$original comprimido=$comprimido"
+      peso=no
       if [ -n "$comprimido" ] && [ "$comprimido" -gt 0 ] 2>/dev/null && [ "$comprimido" -lt "$original" ]; then
-        echo "F2 video: bajo el peso"
-      else
-        echo "F2 video: NO se pudo comprobar que baje el peso"
+        peso=si
       fi
+      echo "F2 video: bajo el peso=$peso"
       # El archivo tiene que ser un video de verdad y abrirse en el reproductor.
+      valido=no
       if adb pull "/storage/emulated/0/DCIM/prueba-video-comprimido.mp4" "$dest/comprimido.mp4" >/dev/null 2>&1; then
-        if command -v ffprobe >/dev/null 2>&1; then
-          duracion=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$dest/comprimido.mp4" 2>/dev/null | tr -d '\r')
-          echo "F2 video: duracion del comprimido=$duracion"
-          if [ -n "$duracion" ]; then
-            echo "F2 video: el archivo es un video valido=si"
-          else
-            echo "F2 video: el archivo es un video valido=no"
-          fi
-        else
-          echo "F2 video: no hay ffprobe en el corredor"
-        fi
+        datos_video=$(python3 "$(dirname "$0")/mp4info.py" "$dest/comprimido.mp4")
+        echo "F2 video: datos del comprimido=$datos_video"
+        if python3 "$(dirname "$0")/mp4info.py" "$dest/comprimido.mp4" >/dev/null 2>&1; then valido=si; fi
+        echo "F2 video: el archivo es un video valido=$valido"
       else
         echo "F2 video: no se pudo sacar el comprimido del aparato"
       fi
@@ -115,10 +122,15 @@ if adb shell "[ -f '$video' ]"; then
         -d "file:///storage/emulated/0/DCIM/prueba-video-comprimido.mp4" >/dev/null 2>&1 || true
       sleep 6
       ui captura "$dest/f2-reproduce.png"
+      reproductor=si
       if adb logcat -d -t 400 | grep -qE "MediaPlayer.*error|Unable to instantiate|no activity found"; then
-        echo "F2 video: se abrio en el reproductor=no"
+        reproductor=no
+      fi
+      echo "F2 video: se abrio en el reproductor=$reproductor"
+      if [ "$dialogo" = si ] && [ "$peso" = si ] && [ "$valido" = si ] && [ "$reproductor" = si ]; then
+        echo "F2 video: funciona entera"
       else
-        echo "F2 video: se abrio en el reproductor=si"
+        echo "F2 video: NO funciona entera (dialogo=$dialogo peso=$peso valido=$valido reproductor=$reproductor)"
       fi
     fi
   fi
