@@ -119,7 +119,7 @@ private fun LectorWord(ruta: String, nombre: String, onCerrar: () -> Unit) {
     }
 }
 
-private sealed interface EstadoWord {
+internal sealed interface EstadoWord {
     data object Cargando : EstadoWord
     data class Texto(val parrafos: List<String>) : EstadoWord
     data class Error(val mensaje: String) : EstadoWord
