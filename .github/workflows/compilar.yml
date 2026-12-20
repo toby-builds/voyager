@@ -1,0 +1,277 @@
+name: Compilar voyager
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: compilar-voyager
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache de Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          # Cache de la carpeta de Gradle entre corridas: ahorra 1 a 3 minutos por compilacion.
+          cache-read-only: false
+
+      - name: Poner la clave del aparato
+        env:
+          COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
+        run: |
+          set -e
+          if [ -z "${COLA_DEVICE_KEY:-}" ]; then echo "Falta el secreto COLA_DEVICE_KEY" >&2; exit 1; fi
+          f=$(find app/src/main/java -name 'Claves.kt' | head -1 || true)
+          if [ -z "$f" ]; then
+            echo "todavia no hay Claves.kt (la cola no esta portada); se sigue sin clave embebida"
+            exit 0
+          fi
+          echo "archivo de la clave: $f"
+          sed -i "s/SIN_CLAVE/$COLA_DEVICE_KEY/" "$f"
+          grep -q "$COLA_DEVICE_KEY" "$f"
+
+      # Guardia permanente: si la clave del aparato no abre la cola, no hay APK.
+      - name: Probar que la clave del aparato abre la cola
+        env:
+          COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
+        run: |
+          set -e
+          codigo=$(curl -s -o /tmp/respuesta-cola.txt -w '%{http_code}' -X POST             -H "x-clave: $COLA_DEVICE_KEY" -H 'content-type: application/json'             --data '{"id":"prueba-clave-ci","estado":"prueba","archivos":0,"bytes":0,"detalle":{}}'             https://archivos-cola.cesarronier.workers.dev/recibo)
+          echo "codigo de la cola: $codigo"
+          if [ "$codigo" != "200" ]; then
+            echo "la clave del aparato no fue aceptada por la cola" >&2
+            exit 1
+          fi
+
+      - name: Llave de firma
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          set -e
+          if [ -z "${FIRMA_B64:-}" ]; then echo "Falta el secreto ANDROID_SIGNING_B64" >&2; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          {
+            echo "STORE_FILE=$RUNNER_TEMP/firma/llave.jks"
+            echo "STORE_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "KEY_ALIAS=$(cat "$RUNNER_TEMP/firma/alias.txt")"
+            echo "KEY_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+          } >> "$GITHUB_ENV"
+
+      - name: Compilar
+        run: |
+          set -o pipefail
+          bash ./gradlew --no-daemon :app:assembleRelease 2>&1 | tee build.log
+
+      - name: Mandar el fallo a la cola
+        if: always()
+        env:
+          COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
+        run: |
+          if [ ! -f build.log ]; then echo "sin registro"; exit 0; fi
+          grep -E '^(e: |error:|FAILURE:|Caused by:|Unresolved reference|> Task .* FAILED)' build.log | tail -60 > /tmp/errores.txt || true
+          tail -c 200000 build.log > /tmp/cola.log || true
+          python3 - <<'PY' > /tmp/fallo.json
+          import json, os
+          try:
+              lineas = open('/tmp/errores.txt', encoding='utf-8', errors='replace').read().splitlines()
+          except FileNotFoundError:
+              lineas = []
+          print(json.dumps({"id": "fallo-" + os.environ.get("GITHUB_RUN_ID", "0"),
+                            "estado": "fallo", "archivos": 0, "bytes": 0,
+                            "detalle": {"errores": lineas[-40:]}}))
+          PY
+          curl -s -X POST -H "x-clave: $COLA_DEVICE_KEY" -H 'content-type: application/json' --data @/tmp/fallo.json https://archivos-cola.cesarronier.workers.dev/recibo || true
+
+      - name: Publicar el registro en la rama registro
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f build.log ]; then echo "sin build.log"; exit 0; fi
+          git config user.name compilador
+          git config user.email compilador@users.noreply.github.com
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout --orphan registro-tmp
+          git rm -rf --cached . >/dev/null
+          cp /tmp/errores.txt errores.txt || true
+          cp /tmp/cola.log registro.log || true
+          git add -f errores.txt registro.log
+          git commit -m "registro de la corrida" || true
+          git push -f origin HEAD:registro || true
+
+      - name: Resumen del fallo
+        if: failure()
+        run: |
+          {
+            echo "## Fallo de compilacion"
+            echo '```'
+            head -40 /tmp/errores.txt 2>/dev/null || echo "sin errores extraidos"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar el registro de la compilacion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registro
+          path: build.log
+          retention-days: 7
+
+      - name: Contar tareas que salieron de la cache
+        if: success()
+        run: |
+          total=$(grep -c "FROM-CACHE" build.log || true)
+          echo "Tareas FROM-CACHE: $total"
+          grep "FROM-CACHE" build.log | head -10 || true
+          echo "tareas_from_cache=$total" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validar el APK
+        if: success()
+        run: |
+          set -e
+          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "APK: $apk"
+          test -n "$apk"
+          ls -l "$apk"
+          unzip -l "$apk" | head -10
+          sha256sum "$apk" | tee sha256.txt
+          test -s sha256.txt
+
+      - name: Dejar el APK como artefacto para la prueba
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 7
+
+      - name: Dejar el APK en la rama apk
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          test -n "$apk"
+          ls -l "$apk"
+          git config user.name "compilador"
+          git config user.email "compilador@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout --orphan apk-tmp
+          git rm -rf --cached . >/dev/null
+          cp "$apk" voyager.apk
+          git add -f voyager.apk
+          git commit -m "gestor $(date -u +%Y-%m-%dT%H:%M)"
+          git push -f origin HEAD:apk
+
+  probar:
+    # Solo a mano: el emulador queda para la entrega, no para cada push.
+    if: github.event_name == 'workflow_dispatch'
+    needs: compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Bajar el APK compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: Comprobar que el APK bajo
+        run: |
+          set -e
+          ls -lR apk | head -20
+          apk=$(find apk -name '*.apk' | head -1)
+          echo "APK bajado: $apk"
+          test -n "$apk"
+          test -s "$apk"
+
+      - name: Reiniciar adb antes de lanzar el emulador
+        run: |
+          adb kill-server || true
+          adb start-server || true
+
+      - name: Abrir KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir la app en el emulador y sacar la captura
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          emulator-boot-timeout: 300
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/probar.sh
+
+      - name: Publicar la captura y el logcat en la rama capturas
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          origen="${RUNNER_TEMP:-/tmp}/prueba"
+          echo "origen: $origen"
+          ls -l "$origen" || true
+          destino="$(mktemp -d)"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --depth 1 --branch capturas "$url" "$destino"; then
+            echo "rama capturas existente"
+          else
+            rm -rf "$destino"
+            git clone --depth 1 "$url" "$destino"
+            cd "$destino"
+            git checkout --orphan capturas
+            git rm -rf --cached . >/dev/null || true
+            rm -rf ./*
+          fi
+          cd "$destino"
+          cp -f "$origen"/pantalla-explorar.png . 2>/dev/null || true
+          cp -f "$origen"/pantalla-clasica.png . 2>/dev/null || true
+          cp -f "$origen"/logcat.txt . 2>/dev/null || true
+          cp -f "$origen"/install.txt . 2>/dev/null || true
+          cp -f "$origen"/paquetes.txt . 2>/dev/null || true
+          ls -l
+          git config user.name "probador"
+          git config user.email "probador@users.noreply.github.com"
+          git add -A
+          git commit -m "captura de la prueba $(date -u +%Y-%m-%dT%H:%M) corrida ${GITHUB_RUN_ID}" || true
+          git push origin HEAD:capturas
+          echo "== publicado:"
+          git log --oneline -1
+          ls -l pantalla-explorar.png pantalla-clasica.png logcat.txt install.txt 2>/dev/null || true
