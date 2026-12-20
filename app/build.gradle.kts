@@ -117,6 +117,9 @@ android {
 dependencies {
     // Avisos push: el telefono se despierta cuando hay trabajo en la cola.
     implementation("com.google.firebase:firebase-messaging:24.0.1")
+    // Firebase arrastra una version vieja de Fragment y la revision de la compilacion
+    // (lintVitalRelease) exige al menos 1.3.0 para los permisos con ActivityResult.
+    implementation("androidx.fragment:fragment:1.8.5")
 
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
