@@ -600,4 +600,8 @@
     <string name="comprimir_cancelar">Cancelar</string>
     <string name="comprimir_listo">Video comprimido</string>
     <string name="comprimir_fallo">No se pudo comprimir el video</string>
+    <string name="proteger_carpeta">Proteger carpeta</string>
+    <string name="quitar_proteccion">Quitar proteccion</string>
+    <string name="carpeta_protegida">Carpeta protegida</string>
+    <string name="contrasena_carpeta">Contrasena</string>
 </resources>

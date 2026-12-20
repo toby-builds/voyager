@@ -232,8 +232,8 @@
     <string name="settings_theme_group_night">Noche</string>
     <string name="action_create">Crear</string>
     <string name="action_rename">Rebautizar</string>
-    <string name="action_save">Ahorrar</string>
-    <string name="action_done">Hecho</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_done">Listo</string>
     <string name="action_copy">Copiar</string>
     <string name="action_cut">Cortar</string>
     <string name="action_download">Descargar</string>
@@ -578,4 +578,18 @@
     <string name="analysis_review_files">Review files</string>
     <string name="analysis_incomplete">Some files could not be scanned</string>
     <string name="analysis_calculating">Files checked: %1$d</string>
+    <string name="comprimir_video">Comprimir video</string>
+    <string name="comprimir_antes">Peso actual</string>
+    <string name="comprimir_despues">Peso estimado</string>
+    <string name="comprimir_calidad_alta">Calidad alta (1080p)</string>
+    <string name="comprimir_calidad_media">Calidad media (720p)</string>
+    <string name="comprimir_calidad_baja">Calidad baja (480p)</string>
+    <string name="comprimir_empezar">Comprimir</string>
+    <string name="comprimir_cancelar">Cancelar</string>
+    <string name="comprimir_listo">Video comprimido</string>
+    <string name="comprimir_fallo">No se pudo comprimir el video</string>
+    <string name="proteger_carpeta">Proteger carpeta</string>
+    <string name="quitar_proteccion">Quitar proteccion</string>
+    <string name="carpeta_protegida">Carpeta protegida</string>
+    <string name="contrasena_carpeta">Contrasena</string>
 </resources>

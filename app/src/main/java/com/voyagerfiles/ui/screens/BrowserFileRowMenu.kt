@@ -60,6 +60,8 @@ enum class FileRowAction {
     EXTRACT_HERE,
     EXTRACTION_UNSUPPORTED,
     FOLDER_SHORTCUTS,
+    PROTEGER_CARPETA,
+    QUITAR_PROTECCION,
     AUDIO_TONES,
     DETAILS,
     DELETE,
@@ -68,7 +70,11 @@ enum class FileRowAction {
 /** Single-file actions derived from the selection toolbar and archive action rules. */
 data class FileRowMenuModel(val actions: List<FileRowAction>) {
     companion object {
-        fun forFile(file: FileItem, isRemote: Boolean): FileRowMenuModel {
+        fun forFile(
+            file: FileItem,
+            isRemote: Boolean,
+            carpetaProtegida: Boolean = false,
+        ): FileRowMenuModel {
             val items = listOf(file)
             val selection = SelectionToolbarModel.forState(
                 isRemote = isRemote,
@@ -102,7 +108,13 @@ data class FileRowMenuModel(val actions: List<FileRowAction>) {
                 if (LocalFileVisibility.targetName(file) != null) {
                     add(if (file.name.startsWith('.')) FileRowAction.UNHIDE else FileRowAction.HIDE)
                 }
-                if (file.isDirectory && file.source == FileSource.LOCAL) add(FileRowAction.FOLDER_SHORTCUTS)
+                if (file.isDirectory && file.source == FileSource.LOCAL) {
+                    add(FileRowAction.FOLDER_SHORTCUTS)
+                    add(
+                        if (carpetaProtegida) FileRowAction.QUITAR_PROTECCION
+                        else FileRowAction.PROTEGER_CARPETA
+                    )
+                }
                 if (AudioToneInstaller.isSupported(file)) add(FileRowAction.AUDIO_TONES)
                 if (!file.isDirectory && file.source == FileSource.LOCAL && esVideo(file.name)) {
                     add(FileRowAction.COMPRIMIR_VIDEO)
@@ -139,7 +151,13 @@ internal fun BrowserFileRowMenu(
     onAudioTone: (FileItem, AudioTone) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val model = remember(file, isRemote) { FileRowMenuModel.forFile(file, isRemote) }
+    val protegida = com.voyagerfiles.security.CarpetasProtegidas.estaProtegida(
+        androidx.compose.ui.platform.LocalContext.current,
+        file.path
+    )
+    val model = remember(file, isRemote, protegida) {
+        FileRowMenuModel.forFile(file, isRemote, protegida)
+    }
 
     fun choose(action: FileRowAction) {
         onExpandedChange(false)
@@ -189,6 +207,10 @@ internal fun BrowserFileRowMenu(
                         RowMenuItem(R.string.action_unhide, Icons.Filled.Visibility) { choose(action) }
                     FileRowAction.COMPRESS_TO_ZIP ->
                         RowMenuItem(R.string.dialog_compress_zip, Icons.Filled.Archive) { choose(action) }
+                    FileRowAction.PROTEGER_CARPETA ->
+                        RowMenuItem(R.string.proteger_carpeta, Icons.Filled.Lock) { choose(action) }
+                    FileRowAction.QUITAR_PROTECCION ->
+                        RowMenuItem(R.string.quitar_proteccion, Icons.Filled.LockOpen) { choose(action) }
                     FileRowAction.COMPRIMIR_VIDEO ->
                         RowMenuItem(R.string.comprimir_video, Icons.Filled.VideoSettings) { choose(action) }
                     FileRowAction.EXTRACT_HERE ->

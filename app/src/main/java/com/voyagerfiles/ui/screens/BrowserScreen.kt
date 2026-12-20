@@ -249,6 +249,9 @@ fun BrowserScreen(
     var showRenameDialog by remember { mutableStateOf<String?>(null) }
     var showDetailsFor by remember { mutableStateOf<FileItem?>(null) }
     var comprimirVideo by remember { mutableStateOf<FileItem?>(null) }
+    var protegerCarpeta by remember { mutableStateOf<String?>(null) }
+    var desbloquearCarpeta by remember { mutableStateOf<String?>(null) }
+    val contextoProtegidas = androidx.compose.ui.platform.LocalContext.current
     var showViewMenu by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
     var rowMenuPath by remember(
@@ -324,6 +327,14 @@ fun BrowserScreen(
 
     fun navigateTo(path: String) {
         focusManager.clearFocus(force = true)
+        // Si la carpeta esta protegida y sigue cerrada, primero se pide la contrasena.
+        if (
+            com.voyagerfiles.security.CarpetasProtegidas.estaProtegida(contextoProtegidas, path) &&
+            !com.voyagerfiles.security.CarpetasProtegidas.estaDesbloqueada(path)
+        ) {
+            desbloquearCarpeta = path
+            return
+        }
         viewModel.navigateTo(path)
     }
 
@@ -420,6 +431,9 @@ fun BrowserScreen(
             FileRowAction.HIDE, FileRowAction.UNHIDE -> viewModel.toggleHidden(file.path)
             FileRowAction.COMPRESS_TO_ZIP -> requestZip(listOf(file), fromSelection = false)
             FileRowAction.EXTRACT_HERE -> viewModel.extractArchive(file.path)
+            FileRowAction.PROTEGER_CARPETA -> protegerCarpeta = file.path
+            FileRowAction.QUITAR_PROTECCION ->
+                com.voyagerfiles.security.CarpetasProtegidas.quitarProteccion(contextoProtegidas, file.path)
             FileRowAction.COMPRIMIR_VIDEO -> comprimirVideo = file
             FileRowAction.DETAILS -> showDetailsFor = file
             FileRowAction.DELETE -> deleteRequest = FileActionTargets(listOf(file.path), fromSelection = false)
@@ -1100,6 +1114,35 @@ fun BrowserScreen(
         ComprimirVideoDialog(
             archivo = file,
             onCerrar = { comprimirVideo = null },
+        )
+    }
+
+    protegerCarpeta?.let { ruta ->
+        DialogoContrasenaCarpeta(
+            titulo = stringResource(R.string.proteger_carpeta),
+            onCancelar = { protegerCarpeta = null },
+            onAceptar = { contrasena ->
+                runCatching {
+                    com.voyagerfiles.security.CarpetasProtegidas
+                        .proteger(contextoProtegidas, ruta, contrasena)
+                }
+                protegerCarpeta = null
+            }
+        )
+    }
+
+    desbloquearCarpeta?.let { ruta ->
+        DialogoContrasenaCarpeta(
+            titulo = stringResource(R.string.carpeta_protegida),
+            onCancelar = { desbloquearCarpeta = null },
+            onAceptar = { contrasena ->
+                val ok = com.voyagerfiles.security.CarpetasProtegidas
+                    .desbloquear(contextoProtegidas, ruta, contrasena)
+                if (ok) {
+                    desbloquearCarpeta = null
+                    viewModel.navigateTo(ruta)
+                }
+            }
         )
     }
 

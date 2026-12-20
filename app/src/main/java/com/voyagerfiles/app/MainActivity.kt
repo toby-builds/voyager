@@ -39,6 +39,13 @@ import android.widget.Toast
 
 class MainActivity : ComponentActivity() {
 
+    // Al salir de la app, las carpetas protegidas se vuelven a cerrar solas.
+    override fun onStop() {
+        super.onStop()
+        runCatching { com.voyagerfiles.security.CarpetasProtegidas.cerrarTodo() }
+    }
+
+
     private val viewModel: FileBrowserViewModel get() = (application as VoyagerApp).browserViewModel
     private val hasStoragePermission = mutableStateOf(false)
     private var folderShortcutPath by mutableStateOf<String?>(null)
