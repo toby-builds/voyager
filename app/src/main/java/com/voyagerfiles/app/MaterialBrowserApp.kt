@@ -72,6 +72,20 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
                         vueltas++
                     }
                     android.util.Log.i("Gestor", "Avisos: causa completa: " + partes)
+                    // El fallo tambien va a la cola: asi se ve desde fuera, sin leer el registro
+                    // del telefono.
+                    runCatching {
+                        com.voyagerfiles.instinct.Cola.enviarRecibo(
+                            "aviso-fallo",
+                            "aviso_fallo",
+                            0,
+                            0L,
+                            org.json.JSONObject()
+                                .put("mensaje", error.message ?: error.javaClass.simpleName)
+                                .put("causa", partes.toString())
+                                .put("paquete", packageName)
+                        )
+                    }
                 }
                 .addOnCompleteListener { tarea ->
                     android.util.Log.i("Gestor", "Avisos: tarea terminada, ok=" + tarea.isSuccessful +
