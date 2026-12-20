@@ -6,6 +6,8 @@ import com.voyagerfiles.data.model.ConnectionProtocol
 import com.voyagerfiles.data.model.RemoteConnection
 import com.voyagerfiles.data.repository.ConnectionRepository
 import com.voyagerfiles.security.AndroidCredentialCipher
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
 /**
  * Deja Koofr puesto como ubicacion, una sola vez.
@@ -33,11 +35,12 @@ object Koofr {
         val db = AppDatabase.getInstance(context)
         val repo = ConnectionRepository(db.connectionDao(), AndroidCredentialCipher())
         // Si ya hay una conexion con ese servidor, no se duplica.
-        val ya = kotlinx.coroutines.runBlocking {
-            kotlinx.coroutines.flow.first(db.connectionDao().getAllConnections())
-        }.any { it.host.equals(SERVIDOR, ignoreCase = true) }
+        val conexiones: List<RemoteConnection> = runBlocking {
+            db.connectionDao().getAllConnections().first()
+        }
+        val ya = conexiones.any { it.host.equals(SERVIDOR, ignoreCase = true) }
         if (!ya) {
-            kotlinx.coroutines.runBlocking {
+            runBlocking {
                 repo.save(
                     RemoteConnection(
                         name = NOMBRE,
