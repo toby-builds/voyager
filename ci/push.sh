@@ -25,6 +25,13 @@ adb root || true
 apk=$(ls -1 "$raiz"/apk/*.apk 2>/dev/null | grep -v unsigned | head -1)
 if [ -z "$apk" ]; then apk=$(find "$raiz" -name '*.apk' ! -name '*unsigned*' 2>/dev/null | head -1); fi
 echo "APK encontrado: [$apk]"
+# Prueba de si R8 corrio de verdad: con minificado queda mapping.txt y hay menos dex.
+if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
+  echo "R8: SI (hay mapping.txt, $(wc -l < app/build/outputs/mapping/release/mapping.txt) lineas)"
+else
+  echo "R8: NO (no hay mapping.txt)"
+fi
+echo "dex en el APK: $(unzip -l "$apk" 2>/dev/null | grep -c "classes.*[.]dex" || echo "?")"
 if [ -z "$apk" ]; then echo "NO HAY APK PARA INSTALAR"; exit 1; fi
 ls -l "$apk"
 
