@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Prueba del aviso (push) de Firebase en el emulador.
+# Ojo: la app necesita la huella SHA-1 de la firma registrada en el proyecto de Firebase
+# (calendario-toby, app com.voyagerfiles); sin ella Firebase contesta AUTHENTICATION_FAILED.
 # Mide cuanto tarda la app en despertar y hacer la cola cuando el telefono esta cerrado.
 # Todo lo que produce va a RUNNER_TEMP/push; el paso que publica copia de ahi.
 raiz="${GITHUB_WORKSPACE:-$(pwd)}"
