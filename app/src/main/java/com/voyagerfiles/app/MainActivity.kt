@@ -39,12 +39,6 @@ import android.widget.Toast
 
 class MainActivity : ComponentActivity() {
 
-    // Al salir de la app, las carpetas protegidas se vuelven a cerrar solas.
-    override fun onStop() {
-        super.onStop()
-        runCatching { com.voyagerfiles.security.CarpetasProtegidas.cerrarTodo() }
-    }
-
 
     private val viewModel: FileBrowserViewModel get() = (application as VoyagerApp).browserViewModel
     private val hasStoragePermission = mutableStateOf(false)
@@ -164,6 +158,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         viewModel.onAppBackgrounded(SystemClock.elapsedRealtime())
+        // Al salir de la app, las carpetas protegidas se vuelven a cerrar solas.
+        runCatching { com.voyagerfiles.security.CarpetasProtegidas.cerrarTodo() }
         super.onStop()
     }
 

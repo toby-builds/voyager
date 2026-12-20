@@ -51,6 +51,8 @@ fun ComprimirVideoDialog(
     var cancelado by remember { mutableStateOf(false) }
     var resultado by remember { mutableStateOf<String?>(null) }
     val alcance = rememberCoroutineScope()
+    val textoListo = stringResource(R.string.comprimir_listo)
+    val textoFallo = stringResource(R.string.comprimir_fallo)
 
     val opciones = listOf(
         Triple(stringResource(R.string.comprimir_calidad_alta), 1920, 5000),
@@ -139,10 +141,9 @@ fun ComprimirVideoDialog(
                             }
                             trabajando = false
                             resultado = if (r.isSuccess) {
-                                stringResource(R.string.comprimir_listo) + ": " +
-                                    salida.name + " (" + peso(salida.length()) + ")"
+                                textoListo + ": " + salida.name + " (" + peso(salida.length()) + ")"
                             } else {
-                                stringResource(R.string.comprimir_fallo)
+                                textoFallo
                             }
                         }
                     }
