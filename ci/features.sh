@@ -4,7 +4,15 @@
 dest="${RUNNER_TEMP:-/tmp}/prueba"
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
+# Vuelve a la pantalla principal de la app antes de cada prueba: si una prueba anterior
+# salio de la app, los toques acabarian en el lanzador del telefono.
+abrir_app() {
+  adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
+  sleep 6
+}
+
 echo "== FUNCION 1: papelera (borrar y restaurar)"
+abrir_app
 adb shell "echo 'archivo de prueba' > '/storage/emulated/0/borrame.txt'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 4
@@ -43,6 +51,7 @@ fi
 adb shell input keyevent 4 || true
 
 echo "== FUNCION 2: comprimir video"
+abrir_app
 video=/storage/emulated/0/DCIM/prueba-video.mp4
 if adb shell "[ -f '$video' ]"; then
   ui tocar "Internal shared storage|Almacenamiento interno"
@@ -78,6 +87,7 @@ fi
 adb shell input keyevent 4 || true
 
 echo "== FUNCION 3: carpeta con contrasena"
+abrir_app
 adb shell "mkdir -p '/storage/emulated/0/Protegida'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 3
