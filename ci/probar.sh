@@ -67,6 +67,21 @@ timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 sleep 12
 adb exec-out screencap -p > "$dest/pantalla-explorar.png" || true
 
+# Camino de vuelta: el aparato manda un recibo y el Worker tiene que aceptarlo.
+set +x
+if [ -n "${COLA_DEVICE_KEY:-}" ]; then
+  codigo_recibo=$(curl -s -o "$dest/recibo-respuesta.json" -w '%{http_code}' -X POST \
+    -H "x-clave: $COLA_DEVICE_KEY" -H 'content-type: application/json' \
+    --data '{"id":"recibo-de-prueba-ci","estado":"prueba","archivos":0,"bytes":0,"detalle":{"origen":"prueba del emulador"}}' \
+    https://archivos-cola.cesarronier.workers.dev/recibo)
+  echo "POST /recibo con la clave del aparato: $codigo_recibo"
+  if [ "$codigo_recibo" != "200" ]; then
+    echo "EL WORKER NO ACEPTO EL RECIBO DEL APARATO"
+    exit 1
+  fi
+fi
+set -ex
+
 # La orden de prueba la crea el operador desde fuera (clave de administracion, en el dominio
 # del Worker). Si la app la ejecuto, la carpeta tiene que existir en el almacenamiento.
 sleep 8
@@ -77,6 +92,13 @@ else
   echo "COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)"
 fi
 adb shell "ls -la /storage/emulated/0" > "$dest/listado.txt" || true
+
+# Navegacion: tocar la primera carpeta de la lista y capturar; despues volver atras.
+adb shell input tap 540 760 || true
+sleep 4
+adb exec-out screencap -p > "$dest/pantalla-carpeta.png" || true
+adb shell input keyevent 4 || true
+sleep 2
 # Comprobacion de la cola desde el aparato: la clave que lleva la app tiene que abrir /ordenes.
 set +x
 if [ -n "${COLA_DEVICE_KEY:-}" ]; then

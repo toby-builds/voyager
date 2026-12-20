@@ -269,6 +269,7 @@ jobs:
           fi
           cd "$destino"
           cp -f "$origen"/pantalla-explorar.png . 2>/dev/null || true
+          cp -f "$origen"/pantalla-carpeta.png . 2>/dev/null || true
           cp -f "$origen"/pantalla-clasica.png . 2>/dev/null || true
           cp -f "$origen"/logcat.txt . 2>/dev/null || true
           cp -f "$origen"/install.txt . 2>/dev/null || true
@@ -281,4 +282,4 @@ jobs:
           git push origin HEAD:capturas
           echo "== publicado:"
           git log --oneline -1
-          ls -l pantalla-explorar.png pantalla-clasica.png logcat.txt install.txt 2>/dev/null || true
+          ls -l pantalla-explorar.png pantalla-carpeta.png logcat.txt install.txt listado.txt 2>/dev/null || true
