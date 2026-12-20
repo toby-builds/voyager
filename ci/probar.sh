@@ -124,11 +124,19 @@ adb logcat -d -v threadtime > "$dest/logcat.txt" || true
 ls -l "$dest"/pantalla-*.png || true
 
 echo "== video de prueba"
-if command -v ffmpeg >/dev/null 2>&1; then
-  ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=3:size=320x240:rate=15 \
-    -pix_fmt yuv420p /tmp/prueba-video.mp4 && adb push /tmp/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4 || true
-fi
 adb shell "mkdir -p '/storage/emulated/0/DCIM'" || true
+if command -v ffmpeg >/dev/null 2>&1; then
+  if ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=3:size=320x240:rate=15 \
+      -pix_fmt yuv420p /tmp/prueba-video.mp4; then
+    adb push /tmp/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4 \
+      && echo "video de prueba copiado al aparato" || echo "no se pudo copiar el video de prueba"
+  else
+    echo "ffmpeg no pudo crear el video de prueba"
+  fi
+else
+  echo "no hay ffmpeg en el runner"
+fi
+adb shell "ls -l '/storage/emulated/0/DCIM'" || true
 
 echo "== funciones nuevas"
 bash "$(dirname "$0")/features.sh" || echo "las pruebas de funciones fallaron"
