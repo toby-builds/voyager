@@ -255,9 +255,11 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Compilar el APK de prueba
+        # Sin R8 a proposito: esta prueba sirve para saber si el fallo del aviso viene del
+        # minificado. Mismo paquete, misma llave de firma, sin recorte.
         run: |
           set -o pipefail
-          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false :app:assembleRelease 2>&1 | tail -30
+          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false -Pvoyager.sinR8=true :app:assembleRelease 2>&1 | tee build.log | tail -30
 
       - name: Reiniciar adb antes de lanzar el emulador
         run: |
