@@ -99,20 +99,28 @@ adb shell input keyevent 4 || true
 
 echo "== FUNCION 3: carpeta con contrasena"
 abrir_app
-adb shell "mkdir -p '/storage/emulated/0/Protegida'" || true
+# Nombre que queda primero en la lista (la raiz esta ordenada por nombre y la carpeta
+# se perderia abajo, fuera de la pantalla).
+carpeta=AAAProtegida
+adb shell "mkdir -p '/storage/emulated/0/$carpeta'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 3
 ui captura "$dest/f3-antes.png"
-ui tocar "opciones para Protegida"
-sleep 2
-if ui tocar "Proteger carpeta"; then
+protegida=no
+if ui tocar "opciones para $carpeta"; then
   sleep 2
-  adb shell input text "clave123"
-  sleep 1
-  ui captura "$dest/f3-contrasena.png"
-  ui tocar "^(Guardar|Save)$"
-  sleep 3
+  if ui tocar "Proteger carpeta"; then
+    sleep 2
+    adb shell input text "clave123"
+    sleep 1
+    ui captura "$dest/f3-contrasena.png"
+    if ui tocar "^(Guardar|Save)$"; then
+      sleep 3
+      protegida=si
+    fi
+  fi
 fi
+echo "F3 carpeta: se protegio=$protegida"
 # cerrar la app del todo y volver a entrar
 adb shell am force-stop com.voyagerfiles
 sleep 2
@@ -120,10 +128,12 @@ adb shell am start -n com.voyagerfiles/.app.MainActivity
 sleep 6
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 3
-ui tocar "^(Protegida)$"
+ui tocar "^($carpeta)$"
 sleep 3
 ui captura "$dest/f3-pide-contrasena.png"
-if ui existe "Contrasena|Password|Carpeta protegida"; then
+echo "--- lo que se ve al entrar:"
+ui dump | head -20
+if [ "$protegida" = si ] && ui dump | grep -q "Contrasena" && ui dump | grep -q "Guardar"; then
   echo "F3 carpeta: al volver a entrar pide la contrasena"
 else
   echo "F3 carpeta: NO pide la contrasena al volver a entrar"

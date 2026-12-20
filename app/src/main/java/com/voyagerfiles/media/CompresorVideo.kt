@@ -158,9 +158,14 @@ object CompresorVideo {
             var decoderAgotado = false
             var encoderAgotado = false
             var finDeStream = false
+            var finEnviado = false
 
+            val arranque = System.currentTimeMillis()
             while (!encoderAgotado) {
                 if (cancelado()) throw Cancelado()
+                if (System.currentTimeMillis() - arranque > 15 * 60 * 1000) {
+                    throw IllegalStateException("la compresion tardo demasiado")
+                }
 
                 // 1) Alimentar el decodificador
                 if (!entradaAgotada && !decoderAgotado) {
@@ -193,7 +198,13 @@ object CompresorVideo {
                     }
                 }
 
-                // 3) Sacar del codificador y escribir
+                // Cuando el decodificador termina hay que avisarle al codificador, o se queda
+                // esperando frames para siempre y la compresion nunca cierra.
+                if (decoderAgotado && !finEnviado) {
+                    runCatching { encoder.signalEndOfInputStream() }
+                    finEnviado = true
+                }
+
                 when (val out = encoder.dequeueOutputBuffer(info, 10_000)) {
                     MediaCodec.INFO_TRY_AGAIN_LATER -> {}
                     MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
