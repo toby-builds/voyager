@@ -412,7 +412,9 @@ jobs:
           COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
         with:
           api-level: 34
-          target: google_apis
+          # Con Play Store: la imagen "google_apis" a secas no siempre deja que Firebase
+          # Installations se autentique, y el sintoma es justo AUTHENTICATION_FAILED.
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
           cores: 2

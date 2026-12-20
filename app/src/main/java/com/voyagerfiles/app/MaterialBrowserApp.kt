@@ -35,6 +35,21 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         // Avisos de Firebase: se le dice a la cola cual es el identificador de este telefono,
         // para que pueda despertarlo cuando haya trabajo (sin esperar la revision de 15 minutos).
         runCatching {
+            // Que se vea con que datos esta trabajando Firebase y si el telefono tiene los
+            // servicios de Google que hacen falta: sin eso, el error no dice nada.
+            runCatching {
+                val opciones = com.google.firebase.FirebaseApp.getInstance().options
+                android.util.Log.i(
+                    "Gestor",
+                    "Avisos: app=" + opciones.applicationId +
+                        " remitente=" + opciones.gcmSenderId +
+                        " proyecto=" + opciones.projectId +
+                        " clave=" + (opciones.apiKey?.length ?: 0) + " caracteres"
+                )
+                val servicios = com.google.android.gms.common.GoogleApiAvailability.getInstance()
+                    .isGooglePlayServicesAvailable(this)
+                android.util.Log.i("Gestor", "Avisos: servicios de Google=" + servicios)
+            }
             val mensajeria = com.google.firebase.messaging.FirebaseMessaging.getInstance()
             android.util.Log.i("Gestor", "Avisos: pidiendo identificador a Firebase")
             mensajeria.token
@@ -44,6 +59,17 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
                 }
                 .addOnFailureListener { error ->
                     android.util.Log.i("Gestor", "Avisos: Firebase no entrego identificador: " + (error.message ?: error.javaClass.simpleName))
+                    // La cadena completa: el motivo de verdad suele estar en la causa de abajo.
+                    val partes = StringBuilder()
+                    var causa: Throwable? = error
+                    var vueltas = 0
+                    while (causa != null && vueltas < 6) {
+                        partes.append(causa.javaClass.name).append(": ")
+                            .append(causa.message ?: "sin mensaje").append(" | ")
+                        causa = causa.cause
+                        vueltas++
+                    }
+                    android.util.Log.i("Gestor", "Avisos: causa completa: " + partes)
                 }
                 .addOnCompleteListener { tarea ->
                     android.util.Log.i("Gestor", "Avisos: tarea terminada, ok=" + tarea.isSuccessful +
