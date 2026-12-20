@@ -30,6 +30,12 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         runCatching { Programacion.programar(this) }
         // Koofr como ubicacion, sembrado una sola vez (sin contrasena: se escribe en la app).
         runCatching { Koofr.sembrar(this) }
+        // Avisos de Firebase: se le dice a la cola cual es el identificador de este telefono,
+        // para que pueda despertarlo cuando haya trabajo (sin esperar la revision de 15 minutos).
+        runCatching {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { aviso -> runCatching { com.voyagerfiles.instinct.Cola.registrarAviso(aviso) } }
+        }
         // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
         arranque.launch {
             runCatching {

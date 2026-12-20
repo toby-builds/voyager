@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Prueba del aviso (push) de Firebase en el emulador.
+# Mide cuanto tarda la app en despertar y hacer la cola cuando el telefono esta cerrado.
+# Todo lo que produce va a RUNNER_TEMP/push; el paso que publica copia de ahi.
+raiz="${GITHUB_WORKSPACE:-$(pwd)}"
+cd "$raiz" || true
+dest="${RUNNER_TEMP:-/tmp}/push"
+mkdir -p "$dest"
+log="$dest/push.txt"
+: > "$log"
+exec >> "$log" 2>&1
+set -ex
+
+COLA="https://archivos-cola2.cesarronier.workers.dev"
+CLAVE="${COLA_DEVICE_KEY:?falta COLA_DEVICE_KEY}"
+
+adb kill-server || true
+adb start-server || true
+timeout 300 adb wait-for-device || { echo "el emulador no respondio"; exit 1; }
+timeout 300 bash -c 'until adb shell service check input | grep -q "found"; do sleep 2; done'
+adb root || true
+
+apk=$(ls -1 "$raiz"/apk/*.apk 2>/dev/null | grep -v unsigned | head -1)
+if [ -z "$apk" ]; then apk=$(find "$raiz" -name '*.apk' ! -name '*unsigned*' 2>/dev/null | head -1); fi
+echo "APK encontrado: [$apk]"
+if [ -z "$apk" ]; then echo "NO HAY APK PARA INSTALAR"; exit 1; fi
+ls -l "$apk"
+
+timeout 300 adb install -r "$apk"
+adb shell appops set com.voyagerfiles MANAGE_EXTERNAL_STORAGE allow || true
+adb shell pm grant com.voyagerfiles android.permission.POST_NOTIFICATIONS || true
+adb logcat -c || true
+timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
+
+# Primero: el telefono tiene que quedar apuntado en la cola con su identificador de avisos.
+listo=no
+for i in $(seq 1 40); do
+  sleep 3
+  if adb logcat -d -s Gestor:I | grep -q "Aviso registrado: enviado=true"; then listo=si; break; fi
+done
+echo "== registro del telefono en la cola"
+adb logcat -d -s Gestor:I | tail -20 || true
+if [ "$listo" != "si" ]; then echo "PUSH: el telefono no se registro en la cola"; exit 1; fi
+
+# Se cierra la app del todo: sin aviso no deberia hacer nada hasta la revision de 15 minutos.
+adb shell am force-stop com.voyagerfiles
+adb logcat -c || true
+sleep 3
+
+t0=$(date +%s)
+resp=$(curl -s -X POST -H "x-clave: $CLAVE" -H "x-dispositivo: emulador" "$COLA/autoprueba")
+echo "autoprueba: $resp"
+id=$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin)["orden"]["id"])')
+aviso=$(printf '%s' "$resp" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("aviso",""))')
+echo "aviso que mando la cola: $aviso"
+
+encontrado=no
+for i in $(seq 1 40); do
+  sleep 3
+  if curl -s -H "x-clave: $CLAVE" "$COLA/recibo?id=$id" | grep -q '"ok":true'; then encontrado=si; break; fi
+done
+t1=$(date +%s)
+echo "== registro de la app durante la prueba"
+adb logcat -d -s Gestor:I | tail -30 || true
+if [ "$encontrado" = "si" ]; then
+  echo "PUSH: despertó y respondio en $((t1-t0)) segundos con la app cerrada"
+else
+  echo "PUSH: NO respondio en $((t1-t0)) segundos con la app cerrada"
+  exit 1
+fi

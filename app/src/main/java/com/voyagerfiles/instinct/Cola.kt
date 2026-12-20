@@ -1,5 +1,6 @@
 package com.voyagerfiles.instinct
 
+import android.util.Log
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -38,6 +39,25 @@ object Cola {
             peticion("/recibo", "POST", cuerpo.toString())
             true
         } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Le dice a la cola cual es el identificador de avisos de este telefono. */
+    fun registrarAviso(aviso: String): Boolean {
+        if (aviso.isBlank()) return false
+        val cuerpo = JSONObject().apply {
+            put("dispositivo", Claves.DISPOSITIVO)
+            put("aviso", aviso)
+        }
+        return try {
+            peticion("/registro", "POST", cuerpo.toString())
+            // Se deja en el registro para poder probar en el emulador que el telefono
+            // quedo apuntado en la cola y que la cola sabe a donde avisarle.
+            Log.i("Gestor", "Aviso registrado: enviado=true largo=" + aviso.length)
+            true
+        } catch (e: Exception) {
+            Log.i("Gestor", "Aviso registrado: enviado=false motivo=" + (e.message ?: ""))
             false
         }
     }

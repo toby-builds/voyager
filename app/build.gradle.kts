@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
 }
 
 val enableAbiSplits = providers.gradleProperty("voyager.enableAbiSplits")
@@ -114,6 +115,9 @@ android {
 }
 
 dependencies {
+    // Avisos push: el telefono se despierta cuando hay trabajo en la cola.
+    implementation("com.google.firebase:firebase-messaging:24.0.1")
+
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // Core Android

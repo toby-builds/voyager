@@ -326,3 +326,121 @@ jobs:
           echo "== publicado:"
           git log --oneline -1
           ls -l pantalla-explorar.png pantalla-carpeta.png logcat.txt install.txt listado.txt 2>/dev/null || true
+
+  # Prueba del aviso de Firebase (el "perro guardian"): la app cerrada tiene que despertar en
+  # segundos cuando la cola le manda el aviso, no esperar la revision de 15 minutos.
+  # Corre en una imagen con los servicios de Google (google_apis), que es la unica que entrega
+  # identificador de avisos; la imagen "default" no los tiene.
+  push:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[push]')
+    needs: compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Descargar la fuente
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Preparar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache de Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Apuntar la app al Worker de prueba y al aparato emulador
+        run: |
+          set -e
+          f=$(find app/src/main/java -name 'Claves.kt' | head -1)
+          echo "archivo de la clave: $f"
+          test -n "$f"
+          sed -i "s#https://archivos-cola.cesarronier.workers.dev#https://archivos-cola2.cesarronier.workers.dev#" "$f"
+          sed -i "s/tecno-pova-4/emulador/" "$f"
+          sed -i "s/SIN_CLAVE/prueba-aparato-cola2/" "$f"
+          grep -q "archivos-cola2" "$f"
+          grep -q "emulador" "$f"
+
+      - name: Llave de firma
+        env:
+          FIRMA_B64: ${{ secrets.ANDROID_SIGNING_B64 }}
+        run: |
+          set -e
+          if [ -z "${FIRMA_B64:-}" ]; then echo "Falta el secreto ANDROID_SIGNING_B64" >&2; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/firma"
+          printf '%s' "$FIRMA_B64" | base64 -d > "$RUNNER_TEMP/firma/firma.tar.gz"
+          tar xzf "$RUNNER_TEMP/firma/firma.tar.gz" -C "$RUNNER_TEMP/firma"
+          {
+            echo "STORE_FILE=$RUNNER_TEMP/firma/llave.jks"
+            echo "STORE_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "KEY_ALIAS=$(cat "$RUNNER_TEMP/firma/alias.txt")"
+            echo "KEY_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/firma/llave.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "ANDROID_KEY_ALIAS=$(cat "$RUNNER_TEMP/firma/alias.txt")"
+            echo "ANDROID_KEY_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+          } >> "$GITHUB_ENV"
+
+      - name: Compilar el APK de prueba
+        run: |
+          set -o pipefail
+          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false :app:assembleRelease 2>&1 | tail -30
+
+      - name: Reiniciar adb antes de lanzar el emulador
+        run: |
+          adb kill-server || true
+          adb start-server || true
+
+      - name: Abrir KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Probar el aviso con la app cerrada
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          COLA_DEVICE_KEY: ${{ secrets.COLA_DEVICE_KEY }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          emulator-boot-timeout: 300
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/push.sh
+
+      - name: Publicar el registro de la prueba del aviso
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          origen="${RUNNER_TEMP:-/tmp}/push"
+          ls -l "$origen" || true
+          destino="$(mktemp -d)"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone --depth 1 --branch capturas "$url" "$destino"; then
+            echo "rama capturas existente"
+          else
+            rm -rf "$destino"
+            git clone --depth 1 "$url" "$destino"
+            cd "$destino"
+            git checkout --orphan capturas
+            git rm -rf --cached . >/dev/null || true
+            rm -rf ./*
+          fi
+          cd "$destino"
+          cp -f "$origen"/push.txt . 2>/dev/null || true
+          git config user.name "probador"
+          git config user.email "probador@users.noreply.github.com"
+          git add -A
+          git commit -m "prueba del aviso $(date -u +%Y-%m-%dT%H:%M) corrida ${GITHUB_RUN_ID}" || true
+          git push origin HEAD:capturas
+          echo "== publicado:"
+          git log --oneline -1

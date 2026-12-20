@@ -50,6 +50,13 @@
         <service android:name=".playback.WebDavFileServingService" android:exported="false" android:foregroundServiceType="dataSync" />
         <!-- Cola de ordenes de Instinct: corre cada 15 minutos y al abrir la app. -->
         <service
+            android:name=".instinct.AvisosPush"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service
             android:name=".instinct.InstinctJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

@@ -178,6 +178,36 @@ curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$ID_O" | head -c 200; echo
 echo "--- lineas del gestor en el registro:"
 grep -h "Gestor" "$dest/logcat.txt" | tail -10 || true
 
+echo "== buscar y mover APK (Toby maiz)"
+DESTINO="/storage/emulated/0/Toby maíz"
+adb shell "mkdir -p '$DESTINO'" || true
+# Tres APK de prueba: dos normales y una dentro de Documents (carpeta delicada).
+adb shell "mkdir -p /storage/emulated/0/DCIM" || true
+adb shell "mkdir -p /storage/emulated/0/Documents" || true
+adb shell "echo apk1 > /storage/emulated/0/DCIM/uno.apk" || true
+adb shell "echo apk2 > /storage/emulated/0/DCIM/dos.apk" || true
+adb shell "echo apk3 > /storage/emulated/0/Documents/tres.apk" || true
+# Ya hay un "uno.apk" en el destino: el que se mueva tiene que quedar como "uno (1).apk".
+adb shell "echo viejo > '$DESTINO/uno.apk'" || true
+ID_B=$(curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' \
+  -d '{"tipo":"buscar_apk","reglas":[{"que":"ruta","ruta":"/storage/emulated/0"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' \
+  "$BASE2/orden" | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))")
+adb shell cmd jobscheduler run -f com.voyagerfiles 4101 || true
+sleep 20
+echo "--- recibo de buscar_apk:"
+curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$ID_B" | head -c 900; echo
+ID_M=$(curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' \
+  -d "{\"tipo\":\"mover_apk\",\"reglas\":[{\"que\":\"destino\",\"ruta\":\"$DESTINO\"},{\"que\":\"confirmado\"}],\"dispositivo\":\"emulador\",\"confirmado\":true,\"parametros\":{\"destino\":\"$DESTINO\",\"origenes\":[\"/storage/emulated/0/DCIM/uno.apk\",\"/storage/emulated/0/DCIM/dos.apk\",\"/storage/emulated/0/Documents/tres.apk\"]}}" \
+  "$BASE2/orden" | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))")
+adb shell cmd jobscheduler run -f com.voyagerfiles 4101 || true
+sleep 20
+echo "--- recibo de mover_apk:"
+curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$ID_M" | head -c 900; echo
+echo "--- como quedo el destino:"
+adb shell "ls -l '$DESTINO'" || true
+echo "--- Documents (no se debe haber tocado):"
+adb shell "ls -l /storage/emulated/0/Documents" || true
+
 echo "== siembra de Koofr"
 grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"
 
