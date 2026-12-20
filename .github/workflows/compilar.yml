@@ -32,6 +32,9 @@ jobs:
 
       - name: Cache de Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Cache de la carpeta de Gradle entre corridas: ahorra 1 a 3 minutos por compilacion.
+          cache-read-only: false
 
       - name: Poner la clave del aparato
         env:
