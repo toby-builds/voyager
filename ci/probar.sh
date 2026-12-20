@@ -123,6 +123,16 @@ set -ex
 adb logcat -d -v threadtime > "$dest/logcat.txt" || true
 ls -l "$dest"/pantalla-*.png || true
 
+echo "== video de prueba"
+if command -v ffmpeg >/dev/null 2>&1; then
+  ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=3:size=320x240:rate=15 \
+    -pix_fmt yuv420p /tmp/prueba-video.mp4 && adb push /tmp/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4 || true
+fi
+adb shell "mkdir -p '/storage/emulated/0/DCIM'" || true
+
+echo "== funciones nuevas"
+bash "$(dirname "$0")/features.sh" || echo "las pruebas de funciones fallaron"
+
 echo "== siembra de Koofr"
 grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"
 
