@@ -12,28 +12,29 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 03:57 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 03:57 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 03:57 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:57 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:57 app
--rw-r--r-- 1 runner runner   284 Dec 20 03:57 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:57 ci
--rw-r--r-- 1 runner runner   458 Dec 20 03:57 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 03:57 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:57 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:57 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 03:57 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 03:57 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 03:57 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:57 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:57 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 03:57 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 04:05 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 04:05 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 04:05 README.md
+drwxr-xr-x 2 runner runner  4096 Dec 20 04:05 apk
+drwxr-xr-x 3 runner runner  4096 Dec 20 04:05 app
+-rw-r--r-- 1 runner runner   284 Dec 20 04:05 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 04:05 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 04:05 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 04:05 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 04:05 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 04:05 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 04:05 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 04:05 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 04:05 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 04:05 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 04:05 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 04:05 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
+restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
--rw-r--r-- 1 runner runner 16218969 Dec 20 03:57 /home/runner/work/voyager/voyager/apk/app-release.apk
-d25ba17baff8bb8a2b06136b529a68b6ccf2a4609d3450e37e4d681fc36e4cb3  /home/runner/work/voyager/voyager/apk/app-release.apk
+-rw-r--r-- 1 runner runner 16218969 Dec 20 04:05 /home/runner/work/voyager/voyager/apk/app-release.apk
+aaba1e86b9ccac521c5c9615ef1110bae1c5ac4ad79c81ea00455d23cb88444f  /home/runner/work/voyager/voyager/apk/app-release.apk
 Performing Streamed Install
 Success
 
@@ -76,9 +77,14 @@ GET /ordenes con la clave del aparato: 200
 pendientes: 0
 + adb logcat -d -v threadtime
 + ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 207714 Dec 20 03:59 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner 157440 Dec 20 03:59 /home/runner/work/_temp/prueba/pantalla-conexiones.png
--rw-r--r-- 1 runner runner 164707 Dec 20 03:58 /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner 204113 Dec 20 04:07 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner  47259 Dec 20 04:07 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner 163903 Dec 20 04:06 /home/runner/work/_temp/prueba/pantalla-explorar.png
++ echo '== siembra de Koofr'
+== siembra de Koofr
++ grep -h 'Koofr sembrado' /home/runner/work/_temp/prueba/logcat.txt
++ tail -3
+12-20 04:06:43.292  2288  2288 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
