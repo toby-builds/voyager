@@ -17,16 +17,22 @@ abrir_app() {
 
 echo "== FUNCION 1: papelera (borrar y restaurar)"
 abrir_app
-archivo=/storage/emulated/0/borrame.txt
+# La carpeta va con nombre que queda arriba en la lista (la raiz esta ordenada por nombre
+# y un archivo suelto quedaria abajo, fuera de la pantalla) y el archivo va adentro.
+carpeta_f1=AAA
+archivo=/storage/emulated/0/$carpeta_f1/borrame.txt
+adb shell "mkdir -p '/storage/emulated/0/$carpeta_f1'" || true
 adb shell "echo 'archivo de prueba' > '$archivo'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 4
 seleccion=no
 for intento in 1 2 3; do
+  ui tocar "^($carpeta_f1)$" || true
+  sleep 3
   if ui mantener "borrame.txt"; then seleccion=si; break; fi
-  sleep 3
-  ui tocar "Internal shared storage|Almacenamiento interno" || true
-  sleep 3
+  sleep 2
+  adb shell input keyevent 4 || true
+  sleep 2
 done
 ui captura "$dest/f1-seleccion.png"
 borrado=no
