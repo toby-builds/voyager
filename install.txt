@@ -11,29 +11,29 @@ curl: /usr/bin/curl
 pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
-total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 11:30 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 11:30 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 11:30 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 11:30 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 11:30 app
--rw-r--r-- 1 runner runner   284 Dec 20 11:30 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 11:30 ci
--rw-r--r-- 1 runner runner   458 Dec 20 11:30 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 11:30 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 11:30 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 11:30 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 11:30 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 11:30 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 11:30 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 11:30 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 11:30 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 11:30 settings.gradle.kts
+total 112
+-rw-r--r-- 1 runner runner  3895 Dec 20 11:54 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 11:54 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 11:54 README.md
+drwxr-xr-x 4 runner runner  4096 Dec 20 11:54 app
+-rw-r--r-- 1 runner runner   284 Dec 20 11:54 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 11:54 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 11:54 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 11:54 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:54 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:54 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 11:54 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 11:54 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 11:54 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 11:54 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 11:54 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 11:54 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
-APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
--rw-r--r-- 1 runner runner 16218969 Dec 20 11:30 /home/runner/work/voyager/voyager/apk/app-release.apk
-8e021931019a40f44e5f2eab30c409d0b7e01d153f957671e339431f39e47b09  /home/runner/work/voyager/voyager/apk/app-release.apk
+restarting adbd as root
+APK encontrado: [/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk]
+-rw-r--r-- 1 runner runner 16218969 Dec 20 11:58 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+70c6b1d9d1276be1226606968be16781c439db4e8e722aaf21451494589f744d  /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 Performing Streamed Install
 Success
 
@@ -73,12 +73,12 @@ COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)
 + sleep 2
 + set +x
 GET /ordenes con la clave del aparato: 200
-pendientes: 0
+pendientes: 1
 + adb logcat -d -v threadtime
 + ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 210666 Dec 20 11:32 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner  47437 Dec 20 11:32 /home/runner/work/_temp/prueba/pantalla-conexiones.png
--rw-r--r-- 1 runner runner 162426 Dec 20 11:31 /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner 205363 Dec 20 11:59 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner 156215 Dec 20 11:59 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner 163705 Dec 20 11:59 /home/runner/work/_temp/prueba/pantalla-explorar.png
 + echo '== video de prueba'
 == video de prueba
 + adb shell 'mkdir -p '\''/storage/emulated/0/DCIM'\'''
@@ -87,12 +87,12 @@ pendientes: 0
 + '[' '!' -f ci/prueba-video.mp4 ']'
 + '[' -f ci/prueba-video.mp4 ']'
 + adb push ci/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4
-ci/prueba-video.mp4: 1 file pushed, 0 skipped. 188.9 MB/s (422920 bytes in 0.002s)
+ci/prueba-video.mp4: 1 file pushed, 0 skipped. 93.6 MB/s (422920 bytes in 0.004s)
 + echo 'video de prueba copiado al aparato'
 video de prueba copiado al aparato
 + adb shell 'ls -l '\''/storage/emulated/0/DCIM'\'''
 total 420
--rw-rw---- 1 u0_a121 media_rw 422920 2026-12-20 11:30 prueba-video.mp4
+-rw-rw---- 1 u0_a139 media_rw 422920 2026-12-20 11:54 prueba-video.mp4
 + echo '== funciones nuevas'
 == funciones nuevas
 ++ dirname ci/probar.sh
@@ -194,37 +194,53 @@ Cancelar
 Guardar
 F3 carpeta: se protegio=si pide_contrasena=si se_ve_el_contenido=no
 F3 carpeta: pide la contrasena y no deja ver el contenido
-+ echo '== cola de ordenes de punta a punta'
-== cola de ordenes de punta a punta
-+ adb shell cmd jobscheduler run -f com.voyagerfiles 4102
-Could not find job 4102 in package com.voyagerfiles / user 0
-+ true
-+ sleep 25
-+ adb shell '[ -d '\''/storage/emulated/0/PruebaCola'\'' ]'
-+ echo 'COLA: la carpeta PruebaCola NO existe en el aparato'
-COLA: la carpeta PruebaCola NO existe en el aparato
-+ echo 'COLA: carpeta_creada=no'
-COLA: carpeta_creada=no
++ echo '== cola de ordenes de punta a punta (Worker de prueba, aparato emulador)'
+== cola de ordenes de punta a punta (Worker de prueba, aparato emulador)
++ BASE2=https://archivos-cola2.cesarronier.workers.dev
++ ADMIN2=prueba-admin-cola2
+++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaDispositivo"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
+++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
++ ID_E=c9954edb-f7c7-46ea-95be-3104c5b8266a
+++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaOtroAparato"},{"que":"confirmado"}],"dispositivo":"otro-aparato","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
+++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
++ ID_O=4d8edfaa-e32b-49f5-aa2e-28fe96c73f60
++ echo 'COLA: orden para el emulador=c9954edb-f7c7-46ea-95be-3104c5b8266a  orden para otro aparato=4d8edfaa-e32b-49f5-aa2e-28fe96c73f60'
+COLA: orden para el emulador=c9954edb-f7c7-46ea-95be-3104c5b8266a  orden para otro aparato=4d8edfaa-e32b-49f5-aa2e-28fe96c73f60
++ adb shell am start -n com.voyagerfiles/.app.MainActivity
++ sleep 8
++ adb shell cmd jobscheduler run -f com.voyagerfiles 4101
+Running job [FORCED]
++ sleep 20
++ adb shell '[ -d '\''/storage/emulated/0/PruebaDispositivo'\'' ]'
++ echo 'COLA: la orden del emulador se ejecuto (carpeta creada)=si'
+COLA: la orden del emulador se ejecuto (carpeta creada)=si
++ adb shell '[ -d '\''/storage/emulated/0/PruebaOtroAparato'\'' ]'
++ echo 'COLA: la orden de otro aparato NO se ejecuto=si'
+COLA: la orden de otro aparato NO se ejecuto=si
++ echo '--- recibo de la orden del emulador:'
+--- recibo de la orden del emulador:
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=c9954edb-f7c7-46ea-95be-3104c5b8266a'
++ head -c 500
+{"ok":true,"recibo":{"id":"c9954edb-f7c7-46ea-95be-3104c5b8266a","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/PruebaDispositivo"}},"dispositivo":"emulador","recibido":"2026-12-20T12:04:06.652Z"}}+ echo
+
++ echo '--- recibo de la orden de otro aparato (debe decir no existe):'
+--- recibo de la orden de otro aparato (debe decir no existe):
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=4d8edfaa-e32b-49f5-aa2e-28fe96c73f60'
++ head -c 200
+{"ok":false,"error":"no existe"}+ echo
+
 + echo '--- lineas del gestor en el registro:'
 --- lineas del gestor en el registro:
 + grep -h Gestor /home/runner/work/_temp/prueba/logcat.txt
-+ tail -15
-12-20 11:31:45.149  2318  2318 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
-12-20 11:31:46.747  2318  2385 I Gestor  : Cola: 2 ordenes pendientes
-12-20 11:31:47.131  2318  2385 I Gestor  : Recibo: id=36077bda-2fb0-4795-8807-03f5fd8571bf tipo=crear_carpeta estado=hecha archivos=0 bytes=0 enviado=true
-12-20 11:31:47.198  2318  2396 I Gestor  : Cola: 1 ordenes pendientes
-12-20 11:31:47.596  2318  2385 I Gestor  : Recibo: id=b9d964d6-c1ed-487b-a8c8-71fc87c0d550 tipo=borrar estado=necesita_confirmacion archivos=0 bytes=0 enviado=true
-12-20 11:31:47.599  2318  2396 I Gestor  : Recibo: id=b9d964d6-c1ed-487b-a8c8-71fc87c0d550 tipo=borrar estado=necesita_confirmacion archivos=0 bytes=0 enviado=true
-+ echo '--- ordenes vistas por el aparato (GET /ordenes):'
---- ordenes vistas por el aparato (GET /ordenes):
-+ adb shell 'ls -l '\''/storage/emulated/0/PruebaCola'\'''
-+ head -5
-ls: /storage/emulated/0/PruebaCola: No such file or directory
++ tail -10
+12-20 11:59:20.347  2369  2369 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 11:59:21.635  2369  2441 I Gestor  : Cola: 0 ordenes pendientes
+12-20 11:59:21.692  2369  2453 I Gestor  : Cola: 0 ordenes pendientes
 + echo '== siembra de Koofr'
 == siembra de Koofr
 + grep -h 'Koofr sembrado' /home/runner/work/_temp/prueba/logcat.txt
 + tail -3
-12-20 11:31:45.149  2318  2318 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 11:59:20.347  2369  2369 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
