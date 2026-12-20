@@ -56,6 +56,7 @@ enum class FileRowAction {
     HIDE,
     UNHIDE,
     COMPRESS_TO_ZIP,
+    COMPRIMIR_VIDEO,
     EXTRACT_HERE,
     EXTRACTION_UNSUPPORTED,
     FOLDER_SHORTCUTS,
@@ -103,10 +104,18 @@ data class FileRowMenuModel(val actions: List<FileRowAction>) {
                 }
                 if (file.isDirectory && file.source == FileSource.LOCAL) add(FileRowAction.FOLDER_SHORTCUTS)
                 if (AudioToneInstaller.isSupported(file)) add(FileRowAction.AUDIO_TONES)
+                if (!file.isDirectory && file.source == FileSource.LOCAL && esVideo(file.name)) {
+                    add(FileRowAction.COMPRIMIR_VIDEO)
+                }
             }
             return FileRowMenuModel(FileRowAction.entries.filter { it in available })
         }
     }
+}
+
+internal fun esVideo(nombre: String): Boolean {
+    val ext = nombre.substringAfterLast('.', "").lowercase()
+    return ext in setOf("mp4", "mkv", "mov", "webm", "3gp", "avi", "m4v")
 }
 
 internal fun canOpenWith(item: FileItem): Boolean =
@@ -180,6 +189,8 @@ internal fun BrowserFileRowMenu(
                         RowMenuItem(R.string.action_unhide, Icons.Filled.Visibility) { choose(action) }
                     FileRowAction.COMPRESS_TO_ZIP ->
                         RowMenuItem(R.string.dialog_compress_zip, Icons.Filled.Archive) { choose(action) }
+                    FileRowAction.COMPRIMIR_VIDEO ->
+                        RowMenuItem(R.string.comprimir_video, Icons.Filled.VideoSettings) { choose(action) }
                     FileRowAction.EXTRACT_HERE ->
                         RowMenuItem(R.string.action_extract_here, Icons.Filled.FolderOpen) { choose(action) }
                     FileRowAction.EXTRACTION_UNSUPPORTED -> DropdownMenuItem(

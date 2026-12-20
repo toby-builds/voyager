@@ -248,6 +248,7 @@ fun BrowserScreen(
     }
     var showRenameDialog by remember { mutableStateOf<String?>(null) }
     var showDetailsFor by remember { mutableStateOf<FileItem?>(null) }
+    var comprimirVideo by remember { mutableStateOf<FileItem?>(null) }
     var showViewMenu by remember { mutableStateOf(false) }
     var showMoreMenu by remember { mutableStateOf(false) }
     var rowMenuPath by remember(
@@ -419,6 +420,7 @@ fun BrowserScreen(
             FileRowAction.HIDE, FileRowAction.UNHIDE -> viewModel.toggleHidden(file.path)
             FileRowAction.COMPRESS_TO_ZIP -> requestZip(listOf(file), fromSelection = false)
             FileRowAction.EXTRACT_HERE -> viewModel.extractArchive(file.path)
+            FileRowAction.COMPRIMIR_VIDEO -> comprimirVideo = file
             FileRowAction.DETAILS -> showDetailsFor = file
             FileRowAction.DELETE -> deleteRequest = FileActionTargets(listOf(file.path), fromSelection = false)
             // These entries have their own menu items and never reach this function.
@@ -1091,6 +1093,13 @@ fun BrowserScreen(
         FileDetailsSheet(
             file = file,
             onDismiss = { showDetailsFor = null },
+        )
+    }
+
+    comprimirVideo?.let { file ->
+        ComprimirVideoDialog(
+            archivo = file,
+            onCerrar = { comprimirVideo = null },
         )
     }
 

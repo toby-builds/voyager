@@ -590,4 +590,14 @@
     <string name="analysis_review_files">Review files</string>
     <string name="analysis_incomplete">Some files could not be scanned</string>
     <string name="analysis_calculating">Files checked: %1$d</string>
+    <string name="comprimir_video">Comprimir video</string>
+    <string name="comprimir_antes">Peso actual</string>
+    <string name="comprimir_despues">Peso estimado</string>
+    <string name="comprimir_calidad_alta">Calidad alta (1080p)</string>
+    <string name="comprimir_calidad_media">Calidad media (720p)</string>
+    <string name="comprimir_calidad_baja">Calidad baja (480p)</string>
+    <string name="comprimir_empezar">Comprimir</string>
+    <string name="comprimir_cancelar">Cancelar</string>
+    <string name="comprimir_listo">Video comprimido</string>
+    <string name="comprimir_fallo">No se pudo comprimir el video</string>
 </resources>
