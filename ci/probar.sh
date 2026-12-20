@@ -208,6 +208,46 @@ adb shell "ls -l '$DESTINO'" || true
 echo "--- Documents (no se debe haber tocado):"
 adb shell "ls -l /storage/emulated/0/Documents" || true
 
+echo "== marca de Instinct y cajon de apps"
+crear_orden() {
+  curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' -d "$1" "$BASE2/orden" \
+    | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))"
+}
+# Se limpia lo que pudo quedar de otra corrida.
+adb shell "rm -rf '/storage/emulated/0/0 Creada por Instinct'" || true
+adb shell "rm -f '/storage/emulated/0/0 Tocada.txt' '/storage/emulated/0/0 Tocada y cambiada.txt'" || true
+
+ID_C=$(crear_orden '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Creada por Instinct"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}')
+ID_T=$(crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Tocada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}')
+ID_X=$(crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Tocada y cambiada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}')
+echo "MARCA: ordenes creada=$ID_C tocada=$ID_T cambiada=$ID_X"
+adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
+sleep 6
+adb shell cmd jobscheduler run -f com.voyagerfiles 4101 || true
+sleep 15
+for i in "$ID_C" "$ID_T" "$ID_X"; do
+  echo "--- recibo de la marca ($i):"
+  curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$i" | head -c 220; echo
+done
+# Toby cambia uno de los dos archivos por fuera: su marca se tiene que apagar sola.
+adb shell "echo cambio-de-toby >> '/storage/emulated/0/0 Tocada y cambiada.txt'"
+echo "--- asi quedaron los tres en el telefono:"
+adb shell "ls -l '/storage/emulated/0' | grep '0 '" || true
+adb shell am force-stop com.voyagerfiles || true
+sleep 2
+adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
+sleep 8
+# Abrir el almacenamiento interno con la misma coordenada que usa la prueba de navegacion.
+adb shell input tap 540 495 || true
+sleep 6
+adb exec-out screencap -p > "$dest/marca.png" || true
+# Cajon de apps: inicio y deslizar hacia arriba, para ver el icono nuevo.
+adb shell input keyevent KEYCODE_HOME || true
+sleep 4
+adb shell input swipe 540 1900 540 400 250 || true
+sleep 4
+adb exec-out screencap -p > "$dest/cajon-apps.png" || true
+
 echo "== siembra de Koofr"
 grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"
 

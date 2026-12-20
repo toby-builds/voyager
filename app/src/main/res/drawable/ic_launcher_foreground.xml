@@ -3,36 +3,24 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- water shadow under hull -->
-    <path android:fillColor="#3D33206B"
-        android:pathData="M33,69 a21,3.2 0 1 0 42,0 a21,3.2 0 1 0 -42,0" />
-    <!-- hull (rounded folds) -->
-    <path android:strokeWidth="4.6" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M36,66 L27,47 L41,50 L54,34 L67,50 L81,47 L72,66 Z">
+    <!-- Carpeta azul sobre fondo claro, al estilo de Archivos de Apple.
+         Sin letras y con el objeto centrado: se lee a 24 px. -->
+    <!-- Cuerpo de atras, con la pestana arriba a la izquierda -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="1.12" android:scaleY="1.12">
+<path android:pathData="M35,32 h13 a3,3 0 0 1 2.2,1 l3,3.4 h20 a4,4 0 0 1 4,4 v28 a4,4 0 0 1 -4,4 h-38 a4,4 0 0 1 -4,-4 v-32 a4,4 0 0 1 4,-4 z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="30" android:startY="40" android:endX="80" android:endY="56"
-                android:startColor="#FFFFFFFF" android:endColor="#FFE8E2F3" />
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="30" android:startY="40" android:endX="80" android:endY="56"
-                android:startColor="#FFFFFFFF" android:endColor="#FFE8E2F3" />
+            <gradient android:type="linear" android:startX="31" android:startY="32"
+                android:endX="77" android:endY="72"
+                android:startColor="#FF2E6FE6" android:endColor="#FF2358C9" />
         </aapt:attr>
     </path>
-    <!-- sail -->
-    <path android:strokeWidth="4.6" android:strokeLineJoin="round" android:strokeLineCap="round"
-        android:pathData="M54,34 L41,50 L67,50 Z">
+    <!-- Tapa de adelante, un poco mas ancha y mas clara -->
+    <path android:pathData="M31,46 h44 a4,4 0 0 1 4,4 v20 a4,4 0 0 1 -4,4 h-44 a4,4 0 0 1 -4,-4 v-20 a4,4 0 0 1 4,-4 z">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="44" android:startY="35" android:endX="64" android:endY="50"
-                android:startColor="#FF54DBD3" android:endColor="#FF1AA098" />
-        </aapt:attr>
-        <aapt:attr name="android:strokeColor">
-            <gradient android:type="linear" android:startX="44" android:startY="35" android:endX="64" android:endY="50"
-                android:startColor="#FF54DBD3" android:endColor="#FF1AA098" />
+            <gradient android:type="linear" android:startX="27" android:startY="46"
+                android:endX="79" android:endY="74"
+                android:startColor="#FF57A0FF" android:endColor="#FF3585F6" />
         </aapt:attr>
     </path>
-    <!-- waves -->
-    <path android:strokeColor="#34C5BE" android:strokeAlpha="0.62" android:strokeWidth="3.6" android:strokeLineCap="round"
-        android:pathData="M35,76 Q44.5,71.5 54,76 T73,76" />
-    <path android:strokeColor="#34C5BE" android:strokeAlpha="0.36" android:strokeWidth="3.4" android:strokeLineCap="round"
-        android:pathData="M45,82 Q54,78.5 63,82" />
+</group>
 </vector>

@@ -26,6 +26,8 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
 
     override fun onCreate() {
         super.onCreate()
+        // Marca de Instinct: lo que yo cree o toque queda marcado en la lista de archivos.
+        runCatching { com.voyagerfiles.instinct.MarcaInstinct.iniciar(this) }
         // Cola de ordenes: una pasada al abrir y luego cada 15 minutos.
         runCatching { Programacion.programar(this) }
         // Koofr como ubicacion, sembrado una sola vez (sin contrasena: se escribe en la app).

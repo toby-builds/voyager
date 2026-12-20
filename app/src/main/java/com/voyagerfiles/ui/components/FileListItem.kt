@@ -2,6 +2,7 @@ package com.voyagerfiles.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -41,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.voyagerfiles.R
+import com.voyagerfiles.instinct.MarcaInstinct
 import com.voyagerfiles.util.NombresEnEspanol
 import com.voyagerfiles.data.model.FileItem
 import java.text.DateFormat
@@ -61,6 +65,13 @@ fun FileListItem(
     isHighlighted: Boolean = false,
     remoteImages: RemoteImageThumbnailLoader? = null,
 ) {
+    // Marca de Instinct: si yo cree la carpeta o si toque el elemento por ultima vez.
+    val marcaInstinct = remember(file.path, file.lastModified.time, file.size) {
+        MarcaInstinct.marcaDe(file.path, file.isDirectory, file.lastModified.time, file.size)
+    }
+    val vinoInstinct = Color(0xFFA00830)
+    val fondoVinoInstinct = Color(0xFFF7E3E8)
+    val tieneMarca = marcaInstinct != MarcaInstinct.Marca.NINGUNA
     val selectionContentDescription = stringResource(
         if (isSelected) R.string.content_desc_deselect_named else R.string.content_desc_select_named,
         file.name,
@@ -142,7 +153,17 @@ fun FileListItem(
                     Spacer(modifier = Modifier.width(8.dp))
                 }
 
-                FileThumbnailOrIcon(file = file, iconSize = iconSize, remoteImages = remoteImages)
+                FileThumbnailOrIcon(
+                    file = file,
+                    iconSize = iconSize,
+                    remoteImages = remoteImages,
+                    // Carpeta creada por Instinct: su icono va en vino.
+                    tinteEspecial = if (marcaInstinct == MarcaInstinct.Marca.CREADO && file.isDirectory) {
+                        vinoInstinct
+                    } else {
+                        null
+                    },
+                )
 
                 Spacer(modifier = Modifier.width(iconSpacing))
 
@@ -155,7 +176,16 @@ fun FileListItem(
                         style = nameStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        // Creado por Instinct: el nombre va en vino. Tocado por Instinct: el nombre
+                        // va sobre fondo vino claro, y ese fondo es el que dice "lo ultimo fui yo".
+                        color = if (tieneMarca) vinoInstinct else MaterialTheme.colorScheme.onSurface,
+                        modifier = if (marcaInstinct == MarcaInstinct.Marca.TOCADO) {
+                            Modifier
+                                .background(fondoVinoInstinct, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 6.dp, vertical = 1.dp)
+                        } else {
+                            Modifier
+                        },
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -170,7 +200,14 @@ fun FileListItem(
                         Text(
                             text = formatDate(file.lastModified),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (tieneMarca) vinoInstinct else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = if (tieneMarca) {
+                                Modifier
+                                    .background(fondoVinoInstinct, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 5.dp, vertical = 1.dp)
+                            } else {
+                                Modifier
+                            },
                         )
                     }
                 }

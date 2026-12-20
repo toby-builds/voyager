@@ -168,6 +168,8 @@ object Operaciones {
             return Resultado(true, "ya existia", 0, 0L, JSONObject().put("ruta", carpeta.absolutePath))
         }
         if (!carpeta.mkdirs()) return fallo("no se pudo crear la carpeta: $ruta")
+        // Queda marcada como creada por Instinct: icono y nombre en vino, para siempre.
+        MarcaInstinct.marcarCreado(carpeta.absolutePath)
         return Resultado(true, "carpeta creada", 0, 0L, JSONObject().put("ruta", carpeta.absolutePath))
     }
 
@@ -179,6 +181,7 @@ object Operaciones {
         return try {
             archivo.parentFile?.mkdirs()
             archivo.createNewFile()
+            MarcaInstinct.marcarTocado(archivo.absolutePath)
             Resultado(true, "archivo creado", 1, 0L, JSONObject().put("ruta", archivo.absolutePath))
         } catch (e: Exception) {
             fallo("no se pudo crear: " + e.message)
@@ -193,6 +196,7 @@ object Operaciones {
         return try {
             archivo.parentFile?.mkdirs()
             archivo.writeText(contenido)
+            MarcaInstinct.marcarTocado(archivo.absolutePath)
             Resultado(
                 true, "escrito", 1, archivo.length(),
                 JSONObject().put("ruta", archivo.absolutePath).put("bytes", archivo.length())
@@ -211,6 +215,8 @@ object Operaciones {
         val nuevo = File(destino)
         if (nuevo.exists()) return fallo("el destino ya existe: $destino")
         return if (origen.renameTo(nuevo)) {
+            MarcaInstinct.olvidar(origen.absolutePath)
+            MarcaInstinct.marcarTocado(nuevo.absolutePath)
             Resultado(true, "renombrado", 1, nuevo.length(), JSONObject().put("ruta", nuevo.absolutePath))
         } else {
             fallo("no se pudo renombrar: $ruta -> $destino")
@@ -243,6 +249,8 @@ object Operaciones {
             if (ok) {
                 hechos++
                 bytes += if (objetivo.isDirectory) tamanoDe(objetivo) else objetivo.length()
+                if (mover) MarcaInstinct.olvidar(origen.absolutePath)
+                MarcaInstinct.marcarTocado(objetivo.absolutePath)
                 detalle.put(JSONObject().put("ruta", objetivo.absolutePath).put("ok", true))
             } else {
                 detalle.put(JSONObject().put("ruta", ruta).put("error", "no se pudo " + if (mover) "mover" else "copiar"))
@@ -365,6 +373,8 @@ object Operaciones {
             if (movido && objetivo.exists() && !origen.exists()) {
                 hechos++
                 bytes += objetivo.length()
+                MarcaInstinct.olvidar(origen.absolutePath)
+                MarcaInstinct.marcarTocado(objetivo.absolutePath)
                 resultados.put(
                     JSONObject().put("ruta", origen.absolutePath)
                         .put("destino", objetivo.absolutePath).put("ok", true)
@@ -405,6 +415,7 @@ object Operaciones {
                 val enPapelera = Papelera.mover(objetivo)
                 if (enPapelera) {
                     hechos++
+                    MarcaInstinct.olvidar(objetivo.absolutePath)
                     bytes += tamano
                     detalle.put(
                         JSONObject().put("ruta", ruta).put("papelera", "papelera del gestor")
