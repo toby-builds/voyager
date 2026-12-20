@@ -47,6 +47,16 @@ object FileUtils {
         return buildStorageDirectories(primaryPath, removablePaths)
     }
 
+    private fun nombreDeVolumenEnEspanol(nombre: String?): String {
+        val limpio = nombre?.trim().orEmpty()
+        return when (limpio.lowercase()) {
+            "internal shared storage", "almacenamiento interno compartido" -> "Almacenamiento interno"
+            "sd card", "tarjeta sd" -> "Tarjeta SD"
+            "usb drive", "unidad usb" -> "Unidad USB"
+            else -> limpio
+        }
+    }
+
     fun getStorageVolumes(context: Context): List<StorageVolumeInfo> {
         val primaryPath = Environment.getExternalStorageDirectory().absolutePath
         val storageManager = context.getSystemService(StorageManager::class.java)
@@ -72,7 +82,9 @@ object FileUtils {
                 rootsByVolume[volume.identity(context)] ?: if (volume.isPrimary) primaryPath else null
             }
             StorageVolumeInfo(
-                description = volume.getDescription(context),
+                // El nombre del volumen lo pone Android con el idioma del sistema; aqui se
+                // traduce al espanol para que la app no mezcle idiomas.
+                description = nombreDeVolumenEnEspanol(volume.getDescription(context)),
                 path = path,
                 isPrimary = volume.isPrimary,
                 isRemovable = volume.isRemovable,
