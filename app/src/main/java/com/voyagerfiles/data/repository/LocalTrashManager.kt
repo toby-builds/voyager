@@ -119,6 +119,25 @@ class LocalTrashManager(
         }
     }
 
+    /**
+     * Borra definitivamente lo que lleva mas de [dias] dias en la papelera.
+     * Devuelve cuantos elementos se borraron.
+     */
+    suspend fun purgeOlderThan(dias: Int): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            if (dias <= 0) return@runCatching 0
+            val limite = clock() - dias.toLong() * 24L * 60L * 60L * 1000L
+            var borrados = 0
+            listEntries().forEach { entrada ->
+                if (entrada.deletedAt <= limite) {
+                    val resultado = deletePermanently(entrada)
+                    if (resultado.isSuccess) borrados++ else resultado.exceptionOrNull()?.let { /* se deja para la proxima pasada */ }
+                }
+            }
+            borrados
+        }
+    }
+
     suspend fun empty(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             var removed = 0

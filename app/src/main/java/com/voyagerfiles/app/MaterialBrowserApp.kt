@@ -10,9 +10,32 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import com.voyagerfiles.viewmodel.StorageAnalysisViewModel
 import com.voyagerfiles.viewmodel.FileBrowserViewModel
+import com.voyagerfiles.data.repository.LocalTrashManager
 import com.voyagerfiles.viewmodel.TransferOperationController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.io.File
 
 class VoyagerApp : Application(), ViewModelStoreOwner {
+
+    private val arranque = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun onCreate() {
+        super.onCreate()
+        // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
+        arranque.launch {
+            runCatching {
+                val raices = listOfNotNull(
+                    File("/storage/emulated/0"),
+                    externalCacheDir?.parentFile
+                )
+                LocalTrashManager(raices).purgeOlderThan(7)
+            }
+        }
+    }
+
     override val viewModelStore = ViewModelStore()
     val browserViewModel: FileBrowserViewModel
         get() = ViewModelProvider(this, ViewModelProvider.AndroidViewModelFactory.getInstance(this))[FileBrowserViewModel::class.java]
