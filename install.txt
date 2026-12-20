@@ -12,28 +12,52 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 03:18 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 03:18 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 03:18 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:18 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:18 app
--rw-r--r-- 1 runner runner   284 Dec 20 03:18 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:18 ci
--rw-r--r-- 1 runner runner   458 Dec 20 03:18 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 03:18 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:18 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:18 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 03:18 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 03:18 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 03:18 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:18 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:18 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 03:18 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 03:28 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 03:28 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 03:28 README.md
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:28 apk
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:28 app
+-rw-r--r-- 1 runner runner   284 Dec 20 03:28 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:28 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 03:28 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 03:28 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:28 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:28 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 03:28 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 03:28 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 03:28 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:28 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:28 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 03:28 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
-APK encontrado: [/home/runner/work/voyager/voyager/apk/app-arm64-v8a-release-unsigned.apk]
--rw-r--r-- 1 runner runner 14192270 Dec 20 03:18 /home/runner/work/voyager/voyager/apk/app-arm64-v8a-release-unsigned.apk
-f87227d0291cc19d49897b612bf7044cfa21ca4f013cf10ba209b9324ad308da  /home/runner/work/voyager/voyager/apk/app-arm64-v8a-release-unsigned.apk
+restarting adbd as root
+APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
+-rw-r--r-- 1 runner runner 16219797 Dec 20 03:28 /home/runner/work/voyager/voyager/apk/app-release.apk
+aeaefb87837ee61bb3b4f11bb0fb2af1e5578e48bbcc4a667934b8963873ed54  /home/runner/work/voyager/voyager/apk/app-release.apk
 Performing Streamed Install
-adb: failed to install /home/runner/work/voyager/voyager/apk/app-arm64-v8a-release-unsigned.apk: Failure [INSTALL_PARSE_FAILED_NO_CERTIFICATES: Failed to collect certificates from /data/app/vmdl1300703612.tmp/base.apk: Attempt to get length of null array]
+Success
 
+Exception occurred while executing 'grant':
+java.lang.SecurityException: Package com.voyagerfiles has not requested permission android.permission.READ_MEDIA_IMAGES
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermissionInternal(PermissionManagerServiceImpl.java:1423)
+	at com.android.server.pm.permission.PermissionManagerServiceImpl.grantRuntimePermission(PermissionManagerServiceImpl.java:1337)
+	at com.android.server.pm.permission.PermissionManagerService.grantRuntimePermission(PermissionManagerService.java:551)
+	at android.permission.PermissionManager.grantRuntimePermission(PermissionManager.java:609)
+	at com.android.server.pm.PackageManagerShellCommand.runGrantRevokePermission(PackageManagerShellCommand.java:2672)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:291)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+mkdir: 'de': Read-only file system
+mkdir: 'prueba': Read-only file system
+Starting: Intent { cmp=com.voyagerfiles/.app.MainActivity }
+orden enviada: prueba-punta-a-punta-1797737387 (codigo 401)
+recibo de la orden: no
+LA COLA NO DEVOLVIO RECIBO DE LA ORDEN DE PRUEBA
