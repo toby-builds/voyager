@@ -270,6 +270,7 @@ jobs:
           cd "$destino"
           cp -f "$origen"/pantalla-explorar.png . 2>/dev/null || true
           cp -f "$origen"/pantalla-carpeta.png . 2>/dev/null || true
+          cp -f "$origen"/pantalla-conexiones.png . 2>/dev/null || true
           cp -f "$origen"/pantalla-clasica.png . 2>/dev/null || true
           cp -f "$origen"/logcat.txt . 2>/dev/null || true
           cp -f "$origen"/install.txt . 2>/dev/null || true

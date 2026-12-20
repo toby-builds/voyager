@@ -93,10 +93,15 @@ else
 fi
 adb shell "ls -la /storage/emulated/0" > "$dest/listado.txt" || true
 
-# Navegacion: tocar la primera carpeta de la lista y capturar; despues volver atras.
-adb shell input tap 540 760 || true
-sleep 4
+# Navegacion: abrir el almacenamiento interno y capturar; despues las conexiones remotas.
+adb shell input tap 540 330 || true
+sleep 5
 adb exec-out screencap -p > "$dest/pantalla-carpeta.png" || true
+adb shell input keyevent 4 || true
+sleep 3
+adb shell input tap 540 1420 || true
+sleep 5
+adb exec-out screencap -p > "$dest/pantalla-conexiones.png" || true
 adb shell input keyevent 4 || true
 sleep 2
 # Comprobacion de la cola desde el aparato: la clave que lleva la app tiene que abrir /ordenes.
