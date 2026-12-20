@@ -32,6 +32,25 @@ else
   echo "R8: NO (no hay mapping.txt)"
 fi
 echo "dex en el APK: $(unzip -l "$apk" 2>/dev/null | grep -c "classes.*[.]dex" || echo "?")"
+# Deja el diagnostico en la cola: la rama capturas a veces publica el archivo viejo y desde
+# aqui no se puede leer el registro del trabajo.
+{
+  if [ -f app/build/outputs/mapping/release/mapping.txt ]; then r8="si"; else r8="no"; fi
+  dex=$(unzip -l "$apk" 2>/dev/null | grep -c "classes.*[.]dex" || echo "?")
+  tam=$(stat -c %s "$apk" 2>/dev/null || echo "?")
+  python3 -c '
+import json, os, sys
+r8, dex, tam = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    lineas = open(sys.argv[4], encoding="utf-8", errors="replace").read().splitlines()
+except Exception:
+    lineas = []
+pistas = [l for l in lineas if ("Installations" in l or "AUTHENTICATION" in l or "PERMISSION_DENIED" in l or "403" in l or "Gestor" in l)]
+print(json.dumps({"id": "pushdiag", "estado": "diagnostico", "archivos": 0, "bytes": 0,
+                  "detalle": {"r8": r8, "dex": dex, "tam": tam, "pistas": pistas[-25:]}}))
+' "$r8" "$dex" "$tam" "$log" > "$dest/diag.json" 2>/dev/null || true
+  curl -s -o /dev/null -X POST -H "x-clave: $CLAVE" -H 'content-type: application/json' --data @"$dest/diag.json" "$COLA/recibo" || true
+}
 if [ -z "$apk" ]; then echo "NO HAY APK PARA INSTALAR"; exit 1; fi
 ls -l "$apk"
 
