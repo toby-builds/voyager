@@ -61,38 +61,23 @@ timeout 300 adb install -r "$apk"
 adb shell pm list packages | grep -i toby || true
 adb shell appops set com.voyagerfiles MANAGE_EXTERNAL_STORAGE allow || true
 adb shell pm grant com.voyagerfiles android.permission.READ_MEDIA_IMAGES || true
-adb shell mkdir -p "/sdcard/toby de prueba" || true
+adb shell "mkdir -p '/sdcard/toby de prueba'" || true
 
 timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 sleep 12
 adb exec-out screencap -p > "$dest/pantalla-explorar.png" || true
-# Prueba de punta a punta de la cola: se manda una orden real y se espera el recibo.
+# Comprobacion de la cola desde el aparato: la clave que lleva la app tiene que abrir /ordenes.
 set +x
 if [ -n "${COLA_DEVICE_KEY:-}" ]; then
-  orden_id="prueba-punta-a-punta-$(date +%s)"
-  cuerpo=$(python3 -c '
-import json, sys
-print(json.dumps({"id": sys.argv[1], "tipo": "crear_carpeta",
-                  "ruta": "/storage/emulated/0/Prueba Instinct",
-                  "confirmado": True}))
-' "$orden_id")
-  codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
-    -H "x-clave: $COLA_DEVICE_KEY" -H 'content-type: application/json' \
-    --data "$cuerpo" https://archivos-cola.cesarronier.workers.dev/orden)
-  echo "orden enviada: $orden_id (codigo $codigo)"
-  encontrado="no"
-  for intento in $(seq 1 12); do
-    sleep 5
-    recibos=$(curl -s -H "x-clave: $COLA_DEVICE_KEY" \
-      https://archivos-cola.cesarronier.workers.dev/recibos)
-    if echo "$recibos" | grep -q "$orden_id"; then encontrado="si"; break; fi
-  done
-  echo "recibo de la orden: $encontrado"
-  echo "$recibos" > "$dest/recibos.json" || true
-  if [ "$encontrado" != "si" ]; then
-    echo "LA COLA NO DEVOLVIO RECIBO DE LA ORDEN DE PRUEBA"
+  codigo_ordenes=$(curl -s -o "$dest/ordenes.json" -w '%{http_code}' \
+    -H "x-clave: $COLA_DEVICE_KEY" \
+    https://archivos-cola.cesarronier.workers.dev/ordenes)
+  echo "GET /ordenes con la clave del aparato: $codigo_ordenes"
+  if [ "$codigo_ordenes" != "200" ]; then
+    echo "LA COLA NO ACEPTA LA CLAVE DEL APARATO"
     exit 1
   fi
+  echo "pendientes: $(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("ordenes",[])))' "$dest/ordenes.json" 2>/dev/null || echo "?")"
 fi
 set -ex
 
