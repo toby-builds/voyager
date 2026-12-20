@@ -7,7 +7,7 @@
 + timeout 300 adb wait-for-device
 + timeout 300 bash -c 'until adb shell service check input | grep -q "found"; do sleep 2; done'
 + adb root
-restarting adbd as root
+adbd cannot run as root in production builds
 ++ ls -1 '/home/runner/work/voyager/voyager/apk/*.apk'
 ++ grep -v unsigned
 ++ head -1
@@ -27,8 +27,8 @@ R8: NO (no hay mapping.txt)
 dex en el APK: 4
 + '[' -f app/build/outputs/mapping/release/mapping.txt ']'
 + r8=no
-++ unzip -l /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 ++ grep -c 'classes.*[.]dex'
+++ unzip -l /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 + dex=4
 ++ stat -c %s /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 + tam=23407343
@@ -46,7 +46,7 @@ print(json.dumps({"id": "pushdiag", "estado": "diagnostico", "archivos": 0, "byt
 + curl -s -o /dev/null -X POST -H 'x-clave: ede7e8e66ede5a33f678d305dfaef2bc87c06b32' -H 'content-type: application/json' --data @/home/runner/work/_temp/push/diag.json https://archivos-cola2.cesarronier.workers.dev/recibo
 + '[' -z /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk ']'
 + ls -l /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
--rw-r--r-- 1 runner runner 23407343 Dec 20 15:06 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 23407343 Dec 20 15:43 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 + timeout 300 adb install -r /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 Performing Streamed Install
 Success
@@ -95,16 +95,16 @@ Starting: Intent { cmp=com.voyagerfiles/.app.MainActivity }
 + grep -q 'Aviso registrado: enviado=true'
 + for i in $(seq 1 80)
 + sleep 3
-+ grep -q 'Aviso registrado: enviado=true'
-+ adb logcat -d -s Gestor:I
-+ for i in $(seq 1 80)
-+ sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
 + for i in $(seq 1 80)
 + sleep 3
-+ grep -q 'Aviso registrado: enviado=true'
 + adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
 + for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
@@ -382,77 +382,80 @@ Starting: Intent { cmp=com.voyagerfiles/.app.MainActivity }
 + adb logcat -d -s Gestor:I
 + tail -25
 --------- beginning of main
-12-20 15:09:01.192  4160  4160 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
-12-20 15:09:01.192  4160  4160 I Gestor  : Avisos: pidiendo identificador a Firebase
-12-20 15:09:02.639  4160  4160 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
-12-20 15:09:02.639  4160  4160 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
-12-20 15:09:03.078  4160  4286 I Gestor  : Cola: 0 ordenes pendientes
-12-20 15:09:03.170  4160  4285 I Gestor  : Cola: 0 ordenes pendientes
+12-20 15:45:51.585  4015  4015 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 15:45:51.593  4015  4015 I Gestor  : Avisos: app=1:873968048743:android:f10f3bf04c11dd3e5d52c2 remitente=873968048743 proyecto=calendario-toby clave=39 caracteres
+12-20 15:45:51.593  4015  4015 I Gestor  : Avisos: paquete=com.voyagerfiles
+12-20 15:45:51.593  4015  4015 I Gestor  : Avisos: pidiendo identificador a Firebase
+12-20 15:45:54.292  4015  4239 I Gestor  : Cola: 0 ordenes pendientes
+12-20 15:45:54.297  4015  4238 I Gestor  : Cola: 0 ordenes pendientes
+12-20 15:45:54.819  4015  4015 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
+12-20 15:45:54.819  4015  4015 I Gestor  : Avisos: causa completa: java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED | java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED | java.io.IOException: AUTHENTICATION_FAILED | 
+12-20 15:45:54.819  4015  4015 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
 + echo '== pistas de Firebase en el registro'
 == pistas de Firebase en el registro
 + adb logcat -d
 + grep -i -E 'firebase|fcm|installations|FIS|google play services|GCM|GmsCore|403|PERMISSION_DENIED|AUTHENTICATION'
 + tail -60
-12-20 15:09:51.466  5194  5271 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 45 uptime_millis: 45 exec_start_elapsed_seconds: 106 [CONTEXT service_id=218 ]
-12-20 15:09:54.070  5194  5611 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
-12-20 15:09:54.096  5194  5271 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 31 uptime_millis: 31 exec_start_elapsed_seconds: 108 [CONTEXT service_id=218 ]
-12-20 15:09:54.494  5194  5243 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
-12-20 15:09:54.508  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 24 uptime_millis: 24 exec_start_elapsed_seconds: 109 [CONTEXT service_id=218 ]
-12-20 15:09:59.120   520   613 D ActivityManager: freezing 4035 com.google.android.projection.gearhead:shared
-12-20 15:10:09.403  5278  5278 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.mdd.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
-12-20 15:10:11.988  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
-12-20 15:10:11.993  5194  5835 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-20 15:10:11.996  5194  5835 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 19 uptime_millis: 19 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
-12-20 15:10:12.007  5194  5611 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
-12-20 15:10:12.012  5194  5243 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 126 [CONTEXT service_id=218 ]
-12-20 15:10:12.199  3331  3331 W binder:3331_2: type=1400 audit(0.0:38): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:10:12.199  3331  3331 W binder:3331_2: type=1400 audit(0.0:39): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:10:12.529  1719  2169 I A       : NGA Sync: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done.
-12-20 15:10:30.918  5194  5883 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 165019]
-12-20 15:10:30.943  5278  5339 I Icing   : MaintenanceDriver: Registering all GCM Tasks.
-12-20 15:10:30.948  5278  5383 I NewModuleOp: Enable component: com.google.android.gms.languageprofile.GcmReceiverService [CONTEXT service_id=167 ]
-12-20 15:10:30.949  5278  5383 I NewModuleOp: Enable component: com.google.android.gms.languageprofile.GcmTaskService [CONTEXT service_id=167 ]
-12-20 15:10:30.949  5278  5383 I NewModuleOp: Schedule LanguageProfileGcmTaskChimeraService tasks. [CONTEXT service_id=167 ]
-12-20 15:10:30.950  5278  5383 I LPGcmTaskChimeraService: Scheduling sync task. [CONTEXT service_id=167 ]
-12-20 15:10:31.030  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.035  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 58 uptime_millis: 58 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.051  5194  5896 I MagicTether: [WifiSyncService] Disabled for all users, clearing cache and stopping service. [CONTEXT service_id=276 ]
-12-20 15:10:31.123  3331  3331 W IntentService[D: type=1400 audit(0.0:40): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:10:31.123  3331  3331 W IntentService[D: type=1400 audit(0.0:41): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:10:31.226  5194  5898 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.285  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 23 uptime_millis: 23 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedScheduleService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService is not available. This may cause the task to be lost.
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedTaskIdentityDataService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 W GmsTaskScheduler: com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService is not available. This may cause the task to be lost.
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.federated.FederatedJobHistoryService.FederatedLocation is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.db.OdlhDatabaseCleanupJob.OdlhDatabaseCleanup is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditMergeJob.EditMergeJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.edit.EditUploadJob.EditUploadJob is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.403  5278  5383 I SemanticLocation: [Scheduler] Periodic Task com.google.android.gms.semanticlocationhistory.deidentifieddata.historicalbusyness.HistoricalBusynessProcessingService.HistoricalBusyness is scheduled to run EVERY_DAY [CONTEXT service_id=173 ]
-12-20 15:10:31.583  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.598  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 2 elapsed_millis: 38 uptime_millis: 38 exec_start_elapsed_seconds: 145 [CONTEXT service_id=218 ]
-12-20 15:10:31.728  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.741  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 33 uptime_millis: 33 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.746  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.746  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.756  5194  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.764  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.765  5194  5329 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 15 uptime_millis: 15 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.784  5194  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.785  5194  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 25 uptime_millis: 25 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:10:31.788  5194  5897 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 4 uptime_millis: 4 exec_start_elapsed_seconds: 146 [CONTEXT service_id=218 ]
-12-20 15:11:16.601  5194  5883 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
-12-20 15:11:16.603  5194  6014 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 191 [CONTEXT service_id=218 ]
-12-20 15:11:16.604  5194  6014 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 191 [CONTEXT service_id=218 ]
-12-20 15:11:16.643  3331  3331 W binder:3331_B: type=1400 audit(0.0:42): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:11:16.643  3331  3331 W binder:3331_B: type=1400 audit(0.0:43): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:11:31.640  5194  6071 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 206 [CONTEXT service_id=218 ]
-12-20 15:11:31.642  5194  6070 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 4 uptime_millis: 4 exec_start_elapsed_seconds: 206 [CONTEXT service_id=218 ]
-12-20 15:11:31.656  5194  6071 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 206 [CONTEXT service_id=218 ]
-12-20 15:11:31.660  5194  6022 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 206 [CONTEXT service_id=218 ]
-12-20 15:11:32.047  3331  3331 W IntentService[D: type=1400 audit(0.0:44): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
-12-20 15:11:32.047  3331  3331 W IntentService[D: type=1400 audit(0.0:45): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:34.603  5632  5632 D nativeloader: Configuring product-clns-9 for unbundled product apk /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk. target_sdk_version=33, uses_libraries=, library_path=/product/priv-app/PrebuiltGmsCore/lib/x86_64:/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms:/product/lib64:/system/product/lib64
+12-20 15:46:34.674  5632  5632 I ProviderInstaller: Installed default security provider GmsCore_OpenSSL
+12-20 15:46:35.481  2975  2975 W binder:2975_7: type=1400 audit(0.0:47): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:35.481  2975  2975 W binder:2975_7: type=1400 audit(0.0:48): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:43.034  5489  5581 I RecoverableKeyStoreGms: [RecoverableKeyStoreGmsInitOperation] com.google.android.gms.auth.folsom.service.GcmReceiverService is already enabled. Ignore.
+12-20 15:46:43.092  5489  5762 I GmsCoreXrpcWrapper: (REDACTED) Returning a channel provider with trafficStatsTag=%d trafficStatsUid=%d
+12-20 15:46:43.184  5489  5585 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-20 15:46:43.205  5489  5585 I Backup  : [GmsBackupAccountManager] Backup account not found in gmscore.
+12-20 15:46:43.386  5394  5442 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 131332]
+12-20 15:46:43.403  5489  5576 W MobileDataHub: [Service] appsupload-periodic periodic task disabled
+12-20 15:46:44.293  2975  2975 W binder:2975_7: type=1400 audit(0.0:49): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:44.301  2975  2975 W binder:2975_7: type=1400 audit(0.0:50): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:44.869  2975  2975 W binder:2975_7: type=1400 audit(0.0:51): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:44.873  2975  2975 W binder:2975_7: type=1400 audit(0.0:52): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:49.433  5394  5394 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.libs.gmscorelogger.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentDirectBootAwareApiService }
+12-20 15:46:56.017  1634  2135 I A       : NGA Sync: MDD Task: MDD.MAINTENANCE.PERIODIC.GCM.TASK done.
+12-20 15:46:58.403   497   588 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 15:46:59.225  2975  2975 W binder:2975_8: type=1400 audit(0.0:53): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:59.225  2975  2975 W binder:2975_8: type=1400 audit(0.0:54): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:46:59.403  5394  5895 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:46:59.403  5394  5895 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:46:59.403  5394  5895 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:46:59.923  5394  5509 I PTCommittedOperation: Receive new configuration for com.google.android.gms.firebase.auth
+12-20 15:46:59.931  5394  6017 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.firebase.auth [CONTEXT service_id=204 ]
+12-20 15:46:59.931  5394  6017 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.firebase.auth
+12-20 15:47:00.108  5394  6017 I PTCommittedOperation: Receive new configuration for com.google.android.gms.gcm
+12-20 15:47:00.112  5394  5775 W PhenotypeConfigurationU: Update for unknown DeviceConfig package com.google.android.gms.gcm [CONTEXT service_id=204 ]
+12-20 15:47:00.112  5394  5775 W PhenotypeConfigurationU: bwix: No package exists for config package: com.google.android.gms.gcm
+12-20 15:47:00.384  2897  3379 I Finsky  : [55] rov.f(20): ItemStore: Not cached: com.google.android.connectivity.resources.goldfish.overlay
+12-20 15:47:00.716  5394  6046 W NetworkScheduler: Immediate task was not started com.google.android.gms/.tapandpay.gcmtask.TapAndPayGcmTaskService{u=0 tag="hce.dynamic_aid_registration.oneoff" trigger=window{start=0s,end=1s,earliest=0s,latest=0s} requirements=[NET_ANY,PREFERRED_CHARGING] attributes=[] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=PENDING retries=0 client_lib=GMS_TASK_SCHEDULER-231818000}. Rescheduling immediate tasks can cause excessive battery drain.
+12-20 15:47:00.851  5394  5900 W NetworkScheduler: Running in whitelist mode. Ignoring task: com.google.android.gms/.tapandpay.gcmtask.TapAndPayGcmTaskService{u=0 tag="keyguard.check" trigger=window{period=3600s,flex=1200s,earliest=2399s,latest=3599s} requirements=[NET_CONNECTED,PREFERRED_CHARGING] attributes=[PERSISTED,RECURRING] scheduled=0s last_run=N/A exec_window_multiplier=1.0000 jid=N/A status=UNKNOWN retries=0 client_lib=GMS_TASK_SCHEDULER-231818000} [CONTEXT service_id=218 ]
+12-20 15:47:01.017  5394  5896 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 15:47:01.403  5394  6028 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:01.403  5394  6028 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:01.403  5394  6028 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:01.403  5394  6028 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.403  5394  5963 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.403  5394  5963 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.403  5394  5963 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.403  5394  5963 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.403  5394  5963 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:02.771  5489  6010 I LPGcmTaskChimeraService: Scheduling sync task. [CONTEXT service_id=167 ]
+12-20 15:47:07.403  5394  6043 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:07.403  5394  6043 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:07.403  5394  6043 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:07.403  5394  6043 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:07.403  5394  6043 I NamespaceManager: (REDACTED) Package %s name not found! Using module version.
+12-20 15:47:33.573  5394  5900 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 15:47:34.899  5394  6147 I AlarmManager: setExactAndAllowWhileIdle [name: GCM_CONN_ALARM type: 2 triggerAtMillis: 195120]
+12-20 15:47:34.953  5489  5573 I Icing   : MaintenanceDriver: Registering all GCM Tasks.
+12-20 15:47:34.995  5489  5583 I NewModuleOp: Schedule LanguageProfileGcmTaskChimeraService tasks. [CONTEXT service_id=167 ]
+12-20 15:47:34.996  5489  5583 I LPGcmTaskChimeraService: Scheduling sync task. [CONTEXT service_id=167 ]
+12-20 15:47:35.157  2975  2975 W IntentService[D: type=1400 audit(0.0:55): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:47:35.165  2975  2975 W IntentService[D: type=1400 audit(0.0:56): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:47:35.206  5394  5403 W System  : A resource failed to call close. 
+12-20 15:48:35.642  5394  6165 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 15:48:35.725  2975  2975 W binder:2975_6: type=1400 audit(0.0:57): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:48:35.725  2975  2975 W binder:2975_6: type=1400 audit(0.0:58): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:48:36.001  2975  2975 W IntentService[D: type=1400 audit(0.0:59): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=291 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-20 15:48:36.001  2975  2975 W IntentService[D: type=1400 audit(0.0:60): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=59 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
 + '[' no '!=' si ']'
 + echo 'PUSH: el telefono no se registro en la cola'
 PUSH: el telefono no se registro en la cola
