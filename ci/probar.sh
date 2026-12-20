@@ -144,6 +144,22 @@ adb shell "ls -l '/storage/emulated/0/DCIM'" || true
 echo "== funciones nuevas"
 bash "$(dirname "$0")/features.sh" || echo "las pruebas de funciones fallaron"
 
+echo "== cola de ordenes de punta a punta"
+# La app programa un trabajo al abrirse; si no corrio, se fuerza.
+adb shell cmd jobscheduler run -f com.voyagerfiles 4102 || true
+sleep 25
+if adb shell "[ -d '/storage/emulated/0/PruebaCola' ]"; then
+  echo "COLA: la carpeta PruebaCola existe en el aparato"
+  echo "COLA: carpeta_creada=si"
+else
+  echo "COLA: la carpeta PruebaCola NO existe en el aparato"
+  echo "COLA: carpeta_creada=no"
+fi
+echo "--- lineas del gestor en el registro:"
+grep -h "Gestor" "$dest/logcat.txt" | tail -15 || true
+echo "--- ordenes vistas por el aparato (GET /ordenes):"
+adb shell "ls -l '/storage/emulated/0/PruebaCola'" 2>&1 | head -5 || true
+
 echo "== siembra de Koofr"
 grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"
 
