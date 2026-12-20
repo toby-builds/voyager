@@ -7,8 +7,12 @@ ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 # Vuelve a la pantalla principal de la app antes de cada prueba: si una prueba anterior
 # salio de la app, los toques acabarian en el lanzador del telefono.
 abrir_app() {
+  # Cerrar del todo y volver a abrir: asi cada prueba empieza en la pantalla principal,
+  # y ademas sirve para comprobar que la carpeta protegida se vuelve a cerrar al salir.
+  adb shell am force-stop com.voyagerfiles >/dev/null 2>&1 || true
+  sleep 2
   adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
-  sleep 6
+  sleep 7
 }
 
 echo "== FUNCION 1: papelera (borrar y restaurar)"
