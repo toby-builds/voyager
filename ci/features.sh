@@ -61,7 +61,10 @@ if adb shell "[ -f '$video' ]"; then
   ui captura "$dest/f2-lista.png"
   # abrir el menu de la fila del video
   ui tocar "opciones para prueba-video\\.mp4"
-  sleep 2
+  sleep 3
+  ui captura "$dest/f2-menu.png"
+  echo "--- textos que se ven en el menu:"
+  ui dump | head -25
   if ui tocar "Comprimir video"; then
     sleep 2
     ui captura "$dest/f2-dialogo.png"
