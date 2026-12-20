@@ -8,9 +8,9 @@
 + timeout 300 bash -c 'until adb shell service check input | grep -q "found"; do sleep 2; done'
 + adb root
 restarting adbd as root
-++ ls -1 '/home/runner/work/voyager/voyager/apk/*.apk'
 ++ grep -v unsigned
 ++ head -1
+++ ls -1 '/home/runner/work/voyager/voyager/apk/*.apk'
 + apk=
 + '[' -z '' ']'
 ++ find /home/runner/work/voyager/voyager -name '*.apk' '!' -name '*unsigned*'
@@ -20,7 +20,7 @@ restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk]
 + '[' -z /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk ']'
 + ls -l /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
--rw-r--r-- 1 runner runner 16480503 Dec 20 12:30 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 16496887 Dec 20 12:50 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 + timeout 300 adb install -r /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 Performing Streamed Install
 Success
@@ -30,175 +30,368 @@ Success
 + timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity
 Starting: Intent { cmp=com.voyagerfiles/.app.MainActivity }
 + listo=no
-++ seq 1 40
-+ for i in $(seq 1 40)
+++ seq 1 80
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
-+ sleep 3
-+ grep -q 'Aviso registrado: enviado=true'
-+ adb logcat -d -s Gestor:I
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
-+ sleep 3
-+ grep -q 'Aviso registrado: enviado=true'
-+ adb logcat -d -s Gestor:I
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
-+ for i in $(seq 1 40)
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 80)
 + sleep 3
 + adb logcat -d -s Gestor:I
 + grep -q 'Aviso registrado: enviado=true'
 + echo '== registro del telefono en la cola'
 == registro del telefono en la cola
 + adb logcat -d -s Gestor:I
-+ tail -20
++ tail -25
 --------- beginning of main
-12-20 12:32:34.151  3823  3823 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
-12-20 12:32:35.738  3823  3963 I Gestor  : Cola: 0 ordenes pendientes
-12-20 12:32:35.744  3823  3967 I Gestor  : Cola: 0 ordenes pendientes
+12-20 12:52:06.562  3681  3681 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 12:52:06.562  3681  3681 I Gestor  : Avisos: pidiendo identificador a Firebase
+12-20 12:52:09.193  3681  3885 I Gestor  : Cola: 0 ordenes pendientes
+12-20 12:52:09.193  3681  3886 I Gestor  : Cola: 0 ordenes pendientes
+12-20 12:52:09.387  3681  3681 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
+12-20 12:52:09.387  3681  3681 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: AUTHENTICATION_FAILED
++ echo '== pistas de Firebase en el registro'
+== pistas de Firebase en el registro
++ adb logcat -d
++ grep -i -E 'firebase|fcm|google play services|GCM'
++ tail -25
+12-20 12:53:53.972  5523  5602 I NewModuleOp: Enable component: com.google.android.gms.languageprofile.GcmReceiverService [CONTEXT service_id=167 ]
+12-20 12:53:53.973  5523  5602 I NewModuleOp: Enable component: com.google.android.gms.languageprofile.GcmTaskService [CONTEXT service_id=167 ]
+12-20 12:53:53.975  5523  5602 I NewModuleOp: Schedule LanguageProfileGcmTaskChimeraService tasks. [CONTEXT service_id=167 ]
+12-20 12:53:53.976  5523  5602 I LPGcmTaskChimeraService: Scheduling sync task. [CONTEXT service_id=167 ]
+12-20 12:53:54.322  5467  6093 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 156 [CONTEXT service_id=218 ]
+12-20 12:53:54.329  5467  6051 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 15 uptime_millis: 15 exec_start_elapsed_seconds: 156 [CONTEXT service_id=218 ]
+12-20 12:53:54.665  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:54.683  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 94 uptime_millis: 94 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.193  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.194  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 8 uptime_millis: 8 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.202  5467  6051 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.202  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 4 uptime_millis: 4 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.210  5467  6051 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.219  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.229  5467  6051 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.231  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.242  5467  6051 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:53:55.245  5467  6092 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-20 12:54:42.343  5467  6092 W TapAndPay: 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-20 12:54:42.346  5467  6244 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 205 [CONTEXT service_id=218 ]
+12-20 12:54:42.347  5467  6243 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 205 [CONTEXT service_id=218 ]
+12-20 12:54:54.598  5467  6269 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService started execution. cause:7 exec_start_elapsed_seconds: 217 [CONTEXT service_id=218 ]
+12-20 12:54:54.603  5467  6243 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.droidguard.DroidGuardGcmTaskService finished executing. cause:7 result: 1 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 217 [CONTEXT service_id=218 ]
+12-20 12:54:54.615  5467  6269 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 217 [CONTEXT service_id=218 ]
+12-20 12:54:54.618  5467  6243 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 5 uptime_millis: 5 exec_start_elapsed_seconds: 217 [CONTEXT service_id=218 ]
 + '[' no '!=' si ']'
 + echo 'PUSH: el telefono no se registro en la cola'
 PUSH: el telefono no se registro en la cola
