@@ -60,6 +60,23 @@ object Operaciones {
 
     fun ejecutar(orden: Orden): Resultado {
         val p = parametrosDe(orden)
+        // Carpetas delicadas: no se rechaza, se avisa. La orden queda en necesita_confirmacion
+        // con la ruta exacta y lo que se tocaria, y Toby decide.
+        val delicada = rutasDeLaOrden(orden).firstOrNull { GuardianConfig.esDelicada(it) }
+        if (delicada != null && orden.tipo in deEscritura) {
+            val (archivos, bytes) = GuardianConfig.medir(delicada)
+            return Resultado(
+                false,
+                "necesita_confirmacion",
+                archivos,
+                bytes,
+                JSONObject()
+                    .put("carpeta_delicada", delicada)
+                    .put("archivos", archivos)
+                    .put("bytes", bytes)
+                    .put("aviso", "esta carpeta es delicada: confirma para tocarla")
+            )
+        }
         return when (orden.tipo) {
             "listar" -> listar(p)
             "leer" -> leer(p)
@@ -72,6 +89,23 @@ object Operaciones {
             "borrar" -> borrar(orden)
             else -> fallo("tipo de orden desconocido: " + orden.tipo)
         }
+    }
+
+    /** Rutas que toca una orden, para revisar si alguna cae en carpeta delicada. */
+    private fun rutasDeLaOrden(orden: Orden): List<String> {
+        val p = parametrosDe(orden)
+        val salida = mutableListOf<String>()
+        for (clave in listOf("ruta", "destino", "origen")) {
+            val v = p.optString(clave)
+            if (v.isNotBlank()) salida.add(v)
+        }
+        p.optJSONArray("rutas")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val v = arr.optString(i)
+                if (v.isNotBlank()) salida.add(v)
+            }
+        }
+        return salida
     }
 
     private fun listar(p: JSONObject): Resultado {

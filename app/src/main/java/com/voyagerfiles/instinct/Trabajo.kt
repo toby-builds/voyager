@@ -61,9 +61,15 @@ object Trabajo {
             put("papelera", Claves.PERMITIR_PAPELERA)
             put("detalle", resultado.detalle)
         }
+        // El recibo distingue claramente: hecha, necesita_confirmacion (carpeta delicada) o rechazada.
+        val estado = when {
+            resultado.ok -> "hecha"
+            resultado.motivo == "necesita_confirmacion" -> "necesita_confirmacion"
+            else -> "rechazada"
+        }
         Cola.enviarRecibo(
             orden.id,
-            if (resultado.ok) "hecha" else "rechazada",
+            estado,
             resultado.archivos, resultado.bytes, detalle
         )
     }

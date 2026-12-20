@@ -34,11 +34,29 @@ object GuardianConfig {
             "$root/Android/data",
             "$root/Android/obb",
             "$root/Android/media",
+            "$root/Android/media/com.whatsapp",
             "$root/DCIM/Camera",
             "$root/Documents",
             "$root/WhatsApp",
             "$root/Gestor/Papelera"
         ).map(::normalizarRuta).toSet()
+    }
+
+    /** Una ruta es delicada si cae dentro de una de estas carpetas (datos de otras apps, WhatsApp, camara, documentos). */
+    fun esDelicada(ruta: String): Boolean {
+        val limpia = normalizarRuta(ruta)
+        return carpetasIntocablesSiempre.any { limpia == it || limpia.startsWith(it + File.separator) }
+    }
+
+    /** Cuenta archivos y bytes de una ruta, para decir en el recibo que se tocaria. */
+    fun medir(ruta: String): Pair<Int, Long> {
+        val f = File(ruta)
+        if (!f.exists()) return 0 to 0L
+        if (f.isFile) return 1 to f.length()
+        var archivos = 0
+        var bytes = 0L
+        f.walkTopDown().forEach { if (it.isFile) { archivos++; bytes += it.length() } }
+        return archivos to bytes
     }
 
     fun normalizarRuta(ruta: String): String =
