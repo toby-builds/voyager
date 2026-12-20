@@ -46,9 +46,9 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
                         " proyecto=" + opciones.projectId +
                         " clave=" + (opciones.apiKey?.length ?: 0) + " caracteres"
                 )
-                val servicios = com.google.android.gms.common.GoogleApiAvailability.getInstance()
-                    .isGooglePlayServicesAvailable(this)
-                android.util.Log.i("Gestor", "Avisos: servicios de Google=" + servicios)
+                // Sin dependencia de play-services-base a proposito: solo se registra el paquete
+                // que ve la app, que es lo que tiene que coincidir con el de Firebase.
+                android.util.Log.i("Gestor", "Avisos: paquete=" + packageName)
             }
             val mensajeria = com.google.firebase.messaging.FirebaseMessaging.getInstance()
             android.util.Log.i("Gestor", "Avisos: pidiendo identificador a Firebase")
