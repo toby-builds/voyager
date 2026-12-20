@@ -3,7 +3,7 @@ package com.voyagerfiles.instinct
 import android.content.Context
 import com.voyagerfiles.data.local.AppDatabase
 import com.voyagerfiles.data.repository.ConnectionRepository
-import com.voyagerfiles.data.repository.FileItem
+import com.voyagerfiles.data.model.FileItem
 import com.voyagerfiles.data.repository.FileProvider
 import com.voyagerfiles.data.repository.FileProviderFactory
 import com.voyagerfiles.data.model.RemoteConnection
