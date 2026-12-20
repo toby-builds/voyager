@@ -6,6 +6,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.media.MediaMetadataRetriever
+import android.util.Log
 import java.io.File
 import java.nio.ByteBuffer
 
@@ -13,11 +14,15 @@ import java.nio.ByteBuffer
  * Comprime un video usando solo lo que trae Android (MediaCodec, MediaMuxer).
  * No usa internet ni librerias externas.
  *
- * - Reduce el lado mayor a [ladoMaximo] como mucho y baja el bitrate.
+ * - Reduce el lado mayor a [Opciones.ladoMaximo] como mucho y baja el bitrate.
  * - Copia el audio tal cual (sin recodificar), asi no se pierde calidad de sonido.
+ * - Si el primer intento no baja el peso, reintenta con menos bitrate.
+ * - Nunca deja un archivo mas pesado que el original.
  * - Informa progreso de 0 a 100 y se puede cancelar.
  */
 object CompresorVideo {
+
+    private const val ETIQUETA = "Gestor"
 
     data class Opciones(
         val ladoMaximo: Int = 1280,
@@ -34,6 +39,21 @@ object CompresorVideo {
             r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull() ?: 0
         } catch (e: Exception) {
             0
+        } finally {
+            runCatching { r.release() }
+        }
+    }
+
+    fun medir(archivo: File): Triple<Int, Int, Long> {
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(archivo.absolutePath)
+            val ancho = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+            val alto = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+            val duracion = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            Triple(ancho, alto, duracion)
+        } catch (e: Exception) {
+            Triple(0, 0, 0L)
         } finally {
             runCatching { r.release() }
         }
@@ -62,23 +82,8 @@ object CompresorVideo {
         return if (fuente > 0) minOf(techo, maxOf(150_000L, (fuente * 0.6).toLong())) else techo
     }
 
-    fun medir(archivo: File): Triple<Int, Int, Long> {
-        val r = MediaMetadataRetriever()
-        return try {
-            r.setDataSource(archivo.absolutePath)
-            val ancho = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-            val alto = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-            val duracion = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            Triple(ancho, alto, duracion)
-        } catch (e: Exception) {
-            Triple(0, 0, 0L)
-        } finally {
-            runCatching { r.release() }
-        }
-    }
-
     /**
-     * Comprime [entrada] en [salida]. Devuelve la salida si salio bien.
+     * Comprime [entrada] en [salida]. Devuelve la salida si salio bien y pesa menos que el original.
      * [progreso] recibe 0..100. [cancelado] se consulta en cada vuelta.
      */
     fun comprimir(
@@ -92,14 +97,80 @@ object CompresorVideo {
         val (anchoOriginal, altoOriginal, duracionMs) = medir(entrada)
         require(anchoOriginal > 0 && altoOriginal > 0) { "no se pudo leer el video" }
 
-        // Tamano de salida: el lado mayor no pasa de ladoMaximo, y siempre par.
         val escala = minOf(1f, opciones.ladoMaximo.toFloat() / maxOf(anchoOriginal, altoOriginal))
         val ancho = ((anchoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
         val alto = ((altoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
 
-        // Bitrate: el techo de la calidad elegida, medido en bits por pixel, y nunca por encima
-        // de lo que ya trae el video. Asi el resultado siempre pesa menos que el original.
-        val objetivoBits = bitrateObjetivo(entrada, opciones, ancho, alto, duracionMs)
+        var bits = bitrateObjetivo(entrada, opciones, ancho, alto, duracionMs)
+        Log.i(ETIQUETA, "Comprimir: original=${entrada.length()} bytes, ${ancho}x$alto, objetivo=$bits bps")
+
+        var mejor: File? = null
+        for (intento in 0 until 3) {
+            if (cancelado()) throw Cancelado()
+            val destino = File(salida.parentFile, salida.name + ".intento$intento")
+            destino.delete()
+            val desde = intento * 100 / 3
+            val hasta = (intento + 1) * 100 / 3
+            // Si el aparato no respeta el bitrate, bajar tambien el tamano de la imagen.
+            val factor = listOf(1.0, 0.75, 0.5)[intento]
+            val anchoI = ((ancho * factor).toInt() / 2 * 2).coerceAtLeast(2)
+            val altoI = ((alto * factor).toInt() / 2 * 2).coerceAtLeast(2)
+            val r = runCatching {
+                unaPasada(
+                    entrada = entrada,
+                    salida = destino,
+                    ancho = anchoI,
+                    alto = altoI,
+                    bitrateBps = bits,
+                    fps = opciones.fps,
+                    progreso = { p -> progreso(desde + p * (hasta - desde) / 100) },
+                    cancelado = cancelado
+                )
+            }
+            if (r.isFailure) {
+                Log.i(ETIQUETA, "Comprimir: el intento $intento fallo: ${r.exceptionOrNull()?.message}")
+            }
+            val tam = if (destino.exists()) destino.length() else 0L
+            Log.i(ETIQUETA, "Comprimir: intento $intento con $bits bps dio $tam bytes")
+            if (tam in 1 until entrada.length()) {
+                val previo = mejor
+                if (previo == null || tam < previo.length()) {
+                    previo?.delete()
+                    mejor = destino
+                } else {
+                    destino.delete()
+                }
+                break
+            }
+            destino.delete()
+            bits = (bits * 0.5).toLong().coerceAtLeast(80_000L)
+        }
+
+        val fin = mejor ?: throw IllegalStateException("el video ya estaba comprimido, no se pudo bajar el peso")
+        salida.delete()
+        if (!fin.renameTo(salida)) {
+            fin.copyTo(salida, overwrite = true)
+            fin.delete()
+        }
+        progreso(100)
+        Log.i(ETIQUETA, "Comprimir: listo ${entrada.length()} -> ${salida.length()} bytes")
+        salida
+    }
+
+    /**
+     * Una pasada de compresion con un bitrate fijo. Escribe en [salida].
+     */
+    private fun unaPasada(
+        entrada: File,
+        salida: File,
+        ancho: Int,
+        alto: Int,
+        bitrateBps: Long,
+        fps: Int,
+        progreso: (Int) -> Unit,
+        cancelado: () -> Boolean
+    ) {
+        val (_, _, duracionMs) = medir(entrada)
 
         val extractor = MediaExtractor()
         extractor.setDataSource(entrada.absolutePath)
@@ -127,9 +198,15 @@ object CompresorVideo {
                 MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
             )
-            setInteger(MediaFormat.KEY_BIT_RATE, objetivoBits.toInt())
-            setInteger(MediaFormat.KEY_FRAME_RATE, opciones.fps)
+            setInteger(MediaFormat.KEY_BIT_RATE, bitrateBps.toInt())
+            setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
+            runCatching {
+                setInteger(
+                    MediaFormat.KEY_BITRATE_MODE,
+                    MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR
+                )
+            }
         }
         encoder.configure(formatoSalida, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         val superficie = encoder.createInputSurface()
@@ -159,8 +236,8 @@ object CompresorVideo {
             var encoderAgotado = false
             var finDeStream = false
             var finEnviado = false
-
             val arranque = System.currentTimeMillis()
+
             while (!encoderAgotado) {
                 if (cancelado()) throw Cancelado()
                 if (System.currentTimeMillis() - arranque > 15 * 60 * 1000) {
@@ -205,6 +282,7 @@ object CompresorVideo {
                     finEnviado = true
                 }
 
+                // 3) Sacar del codificador y escribir
                 when (val out = encoder.dequeueOutputBuffer(info, 10_000)) {
                     MediaCodec.INFO_TRY_AGAIN_LATER -> {}
                     MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
@@ -254,7 +332,6 @@ object CompresorVideo {
                     extractor.advance()
                 }
             }
-            progreso(100)
         } finally {
             runCatching { if (muxerArrancado) muxer.stop() }
             runCatching { muxer.release() }
@@ -265,10 +342,5 @@ object CompresorVideo {
             runCatching { extractor.release() }
             runCatching { superficie.release() }
         }
-        if (salida.length() >= entrada.length()) {
-            salida.delete()
-            throw IllegalStateException("el video ya estaba comprimido, no se pudo bajar el peso")
-        }
-        salida
     }
 }
