@@ -43,7 +43,8 @@ done
 echo "== registro del telefono en la cola"
 adb logcat -d -s Gestor:I | tail -25 || true
 echo "== pistas de Firebase en el registro"
-adb logcat -d | grep -i -E "firebase|fcm|google play services|GCM" | tail -25 || true
+# Pistas del registro: lo que dice Firebase Installations cuando rechaza el aparato.
+adb logcat -d | grep -i -E "firebase|fcm|installations|FIS|google play services|GCM|GmsCore|403|PERMISSION_DENIED|AUTHENTICATION" | tail -60 || true
 if [ "$listo" != "si" ]; then echo "PUSH: el telefono no se registro en la cola"; exit 1; fi
 
 # Se cierra la app del todo: sin aviso no deberia hacer nada hasta la revision de 15 minutos.
