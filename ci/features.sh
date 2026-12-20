@@ -53,7 +53,12 @@ fi
 ui captura "$dest/f1-borrado.png"
 # La basura esta en la pantalla de inicio, no dentro de la carpeta.
 abrir_app
-ui tocar "^(Basura)$" || true
+if ! ui tocar "^(Basura)$"; then
+  # Si la tarjeta de la basura quedo abajo, subir la pantalla y volver a buscarla.
+  adb shell input swipe 540 1800 540 700 300 || true
+  sleep 2
+  ui tocar "^(Basura)$" || true
+fi
 sleep 3
 ui captura "$dest/f1-papelera.png"
 aparece=no
