@@ -59,9 +59,11 @@ if [ -z "$id" ]; then echo "SUBIR: no se pudo crear la orden"; exit 1; fi
 adb shell am force-stop com.voyagerfiles || true
 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 
+# Tope de 4 minutos, consultando cada 15 segundos: si el recibo llega en 40 segundos,
+# la prueba sigue en 40 segundos y no espera de mas.
 estado=""
-for i in $(seq 1 60); do
-  sleep 10
+for i in $(seq 1 16); do
+  sleep 15
   recibo=$(curl -s -H "x-clave: $CLAVE_ADMIN" "$COLA/recibo?id=$id")
   estado=$(printf '%s' "$recibo" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("estado",""))' 2>/dev/null || echo "")
   echo "vuelta $i estado=$estado"
