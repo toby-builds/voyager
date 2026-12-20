@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.voyagerfiles.viewmodel.StorageAnalysisViewModel
 import com.voyagerfiles.viewmodel.FileBrowserViewModel
 import com.voyagerfiles.data.repository.LocalTrashManager
+import com.voyagerfiles.instinct.Programacion
 import com.voyagerfiles.viewmodel.TransferOperationController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,8 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
 
     override fun onCreate() {
         super.onCreate()
+        // Cola de ordenes: una pasada al abrir y luego cada 15 minutos.
+        runCatching { Programacion.programar(this) }
         // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
         arranque.launch {
             runCatching {

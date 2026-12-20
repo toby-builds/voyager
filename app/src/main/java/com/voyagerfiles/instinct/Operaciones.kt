@@ -231,11 +231,11 @@ object Operaciones {
                 }
                 val tamano = if (objetivo.isDirectory) tamanoDe(objetivo) else objetivo.length()
                 val enPapelera = Papelera.mover(objetivo)
-                if (enPapelera != null) {
+                if (enPapelera) {
                     hechos++
                     bytes += tamano
                     detalle.put(
-                        JSONObject().put("ruta", ruta).put("papelera", enPapelera.absolutePath)
+                        JSONObject().put("ruta", ruta).put("papelera", "papelera del gestor")
                             .put("bytes", tamano)
                     )
                 } else {

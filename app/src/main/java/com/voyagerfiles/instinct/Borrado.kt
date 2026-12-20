@@ -34,7 +34,9 @@ object Borrado {
         val raiz = raizCompartida().canonicalFile
         val raizRuta = raiz.absolutePath
         val intocables = GuardianConfig.carpetasIntocablesSiempre.map { normalizar(it) }
-        val papelera = Papelera.carpetaDelDia().canonicalFile.absolutePath
+        // Ya no hay carpeta propia de papelera: se usa la de Voyager, asi que no se excluye ninguna.
+        val papelera = ""
+
 
         val candidatos = LinkedHashSet<File>()
         for (regla in reglas) {
@@ -59,7 +61,7 @@ object Borrado {
             if (!canonico.absolutePath.startsWith(raizRuta + File.separator)) continue
             if (intocables.any { canonico.absolutePath.startsWith(it + File.separator) }) continue
             val tamano = canonico.length()
-            val hecho = if (usarPapelera) Papelera.mover(canonico) != null else canonico.delete()
+            val hecho = if (usarPapelera) Papelera.mover(canonico) else canonico.delete()
             if (hecho) {
                 borrados++
                 bytes += tamano
