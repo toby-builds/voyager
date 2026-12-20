@@ -92,8 +92,11 @@ def texto(patron, segundos=8):
 
 
 def captura(destino):
+    salida = subprocess.run(["adb", "exec-out", "screencap", "-p"],
+                            capture_output=True, timeout=120)
     with open(destino, "wb") as f:
-        f.write(adb("exec-out", "screencap", "-p", timeout=120).stdout or b"")
+        f.write(salida.stdout or b"")
+    print(f"captura: {destino}")
 
 
 if __name__ == "__main__":

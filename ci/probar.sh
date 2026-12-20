@@ -125,16 +125,16 @@ ls -l "$dest"/pantalla-*.png || true
 
 echo "== video de prueba"
 adb shell "mkdir -p '/storage/emulated/0/DCIM'" || true
-if command -v ffmpeg >/dev/null 2>&1; then
-  if ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=3:size=320x240:rate=15 \
-      -pix_fmt yuv420p /tmp/prueba-video.mp4; then
-    adb push /tmp/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4 \
-      && echo "video de prueba copiado al aparato" || echo "no se pudo copiar el video de prueba"
-  else
-    echo "ffmpeg no pudo crear el video de prueba"
-  fi
+origen_video="$(dirname "$0")/prueba-video.mp4"
+if [ ! -f "$origen_video" ] && command -v ffmpeg >/dev/null 2>&1; then
+  ffmpeg -y -loglevel error -f lavfi -i testsrc=duration=3:size=320x240:rate=15 \
+    -pix_fmt yuv420p /tmp/prueba-video.mp4 && origen_video=/tmp/prueba-video.mp4
+fi
+if [ -f "$origen_video" ]; then
+  adb push "$origen_video" /storage/emulated/0/DCIM/prueba-video.mp4 \
+    && echo "video de prueba copiado al aparato" || echo "no se pudo copiar el video de prueba"
 else
-  echo "no hay ffmpeg en el runner"
+  echo "no hay video de prueba disponible"
 fi
 adb shell "ls -l '/storage/emulated/0/DCIM'" || true
 
