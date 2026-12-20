@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Environment
+import android.util.Log
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,8 +16,10 @@ object Trabajo {
         val ordenes = try {
             Cola.obtenerOrdenes()
         } catch (e: Exception) {
+            Log.i("Gestor", "Cola: no se pudo leer la cola: " + (e.message ?: ""))
             return
         }
+        Log.i("Gestor", "Cola: " + ordenes.size + " ordenes pendientes")
         if (ordenes.isEmpty()) return
         // Antes de trabajar, se purga lo que ya cumplio los 7 dias en la papelera.
         try {
@@ -67,10 +70,15 @@ object Trabajo {
             resultado.motivo == "necesita_confirmacion" -> "necesita_confirmacion"
             else -> "rechazada"
         }
-        Cola.enviarRecibo(
+        val enviado = Cola.enviarRecibo(
             orden.id,
             estado,
             resultado.archivos, resultado.bytes, detalle
+        )
+        Log.i(
+            "Gestor",
+            "Recibo: id=" + orden.id + " tipo=" + orden.tipo + " estado=" + estado +
+                " archivos=" + resultado.archivos + " bytes=" + resultado.bytes + " enviado=" + enviado
         )
     }
 
