@@ -1,0 +1,205 @@
++ COLA=https://archivos-cola2.cesarronier.workers.dev
++ CLAVE=ede7e8e66ede5a33f678d305dfaef2bc87c06b32
++ adb kill-server
++ adb start-server
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
++ timeout 300 adb wait-for-device
++ timeout 300 bash -c 'until adb shell service check input | grep -q "found"; do sleep 2; done'
++ adb root
+restarting adbd as root
+++ ls -1 '/home/runner/work/voyager/voyager/apk/*.apk'
+++ grep -v unsigned
+++ head -1
++ apk=
++ '[' -z '' ']'
+++ find /home/runner/work/voyager/voyager -name '*.apk' '!' -name '*unsigned*'
+++ head -1
++ apk=/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
++ echo 'APK encontrado: [/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk]'
+APK encontrado: [/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk]
++ '[' -z /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk ']'
++ ls -l /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 16480503 Dec 20 12:30 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
++ timeout 300 adb install -r /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+Performing Streamed Install
+Success
++ adb shell appops set com.voyagerfiles MANAGE_EXTERNAL_STORAGE allow
++ adb shell pm grant com.voyagerfiles android.permission.POST_NOTIFICATIONS
++ adb logcat -c
++ timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity
+Starting: Intent { cmp=com.voyagerfiles/.app.MainActivity }
++ listo=no
+++ seq 1 40
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ grep -q 'Aviso registrado: enviado=true'
++ adb logcat -d -s Gestor:I
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ grep -q 'Aviso registrado: enviado=true'
++ adb logcat -d -s Gestor:I
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ for i in $(seq 1 40)
++ sleep 3
++ adb logcat -d -s Gestor:I
++ grep -q 'Aviso registrado: enviado=true'
++ echo '== registro del telefono en la cola'
+== registro del telefono en la cola
++ adb logcat -d -s Gestor:I
++ tail -20
+--------- beginning of main
+12-20 12:32:34.151  3823  3823 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 12:32:35.738  3823  3963 I Gestor  : Cola: 0 ordenes pendientes
+12-20 12:32:35.744  3823  3967 I Gestor  : Cola: 0 ordenes pendientes
++ '[' no '!=' si ']'
++ echo 'PUSH: el telefono no se registro en la cola'
+PUSH: el telefono no se registro en la cola
++ exit 1
