@@ -48,6 +48,11 @@
         <service android:name=".app.TransferService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".playback.WebDavMediaPlaybackService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".playback.WebDavFileServingService" android:exported="false" android:foregroundServiceType="dataSync" />
+        <!-- Cola de ordenes de Instinct: corre cada 15 minutos y al abrir la app. -->
+        <service
+            android:name=".instinct.InstinctJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
