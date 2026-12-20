@@ -123,6 +123,65 @@ if [ -n "${COLA_DEVICE_KEY:-}" ]; then
 fi
 set -ex
 
+# --- Lector de PDF, lector de Word y favoritos (lo nuevo de esta entrega) ---
+echo "== archivos de prueba para los lectores"
+python3 - "$dest" <<'PYFIN'
+import os, sys, zipfile
+dest = sys.argv[1]
+pdf = (b"%PDF-1.4\n"
+       b"1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+       b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+       b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R"
+       b"/Resources<</Font<</F1 5 0 R>>>>>>endobj\n"
+       b"4 0 obj<</Length 58>>stream\nBT /F1 16 Tf 20 100 Td (Prueba del lector PDF) Tj ET\nendstream endobj\n"
+       b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\n"
+       b"trailer<</Root 1 0 R>>\n%%EOF\n")
+open(os.path.join(dest, "prueba-lector.pdf"), "wb").write(pdf)
+documento = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+             '<w:body>'
+             '<w:p><w:r><w:t>Documento de prueba del gestor</w:t></w:r></w:p>'
+             '<w:p><w:r><w:t>Segundo parrafo con acentos: cancion y arbol.</w:t></w:r></w:p>'
+             '</w:body></w:document>')
+with zipfile.ZipFile(os.path.join(dest, "prueba-lector.docx"), "w") as z:
+    z.writestr("[Content_Types].xml",
+               '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+               '<Default Extension="xml" ContentType="application/xml"/>'
+               '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+    z.writestr("word/document.xml", documento)
+print("pdf y docx de prueba creados")
+PYFIN
+adb shell mkdir -p /storage/emulated/0/Download || true
+adb push "$dest/prueba-lector.pdf" /storage/emulated/0/Download/prueba-lector.pdf || true
+adb push "$dest/prueba-lector.docx" /storage/emulated/0/Download/prueba-lector.docx || true
+adb shell ls -l /storage/emulated/0/Download || true
+
+echo "== lector de PDF dentro del gestor"
+python3 ci/tocar.py "Descarg" --captura "$dest/pantalla-descargas.png" --espera 4 || true
+python3 ci/tocar.py "prueba-lector.pdf" --captura "$dest/pantalla-pdf.png" --espera 6 || true
+adb exec-out screencap -p > "$dest/pantalla-pdf.png" || true
+adb shell input keyevent 4 || true
+sleep 3
+
+echo "== lector de Word dentro del gestor"
+python3 ci/tocar.py "prueba-lector.docx" --captura "$dest/pantalla-word.png" --espera 6 || true
+adb exec-out screencap -p > "$dest/pantalla-word.png" || true
+adb shell input keyevent 4 || true
+sleep 3
+
+echo "== favoritos"
+python3 ci/tocar.py "Mas opciones para prueba-lector.pdf" --captura "$dest/pantalla-menu.png" --espera 3 || true
+python3 ci/tocar.py "Anadir a favoritos" --captura "$dest/pantalla-favorito.png" --espera 3 || true
+python3 ci/tocar.py "Anadir a favoritos" --captura "$dest/pantalla-favorito.png" --espera 3 || true
+adb shell input keyevent 4 || true
+sleep 2
+adb shell input keyevent 4 || true
+sleep 4
+adb exec-out screencap -p > "$dest/pantalla-inicio-favoritos.png" || true
+
+echo "== aviso de Firebase (lineas del registro)"
+adb logcat -d -v threadtime | grep -a "Avisos:" | tail -20 || echo "sin lineas de Avisos"
+
 adb logcat -d -v threadtime > "$dest/logcat.txt" || true
 ls -l "$dest"/pantalla-*.png || true
 
