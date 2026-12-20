@@ -63,9 +63,6 @@ adb shell appops set com.voyagerfiles MANAGE_EXTERNAL_STORAGE allow || true
 adb shell pm grant com.voyagerfiles android.permission.READ_MEDIA_IMAGES || true
 adb shell "mkdir -p '/sdcard/toby de prueba'" || true
 
-# Poner el emulador en espanol para comprobar la traduccion.
-adb shell settings put system system_locales es-ES || true
-adb shell "setprop persist.sys.locale es-ES" || true
 timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 sleep 12
 adb exec-out screencap -p > "$dest/pantalla-explorar.png" || true
