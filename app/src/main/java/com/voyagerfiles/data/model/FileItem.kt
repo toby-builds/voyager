@@ -47,6 +47,9 @@ data class FileItem(
     val isPdf: Boolean
         get() = !isDirectory && extension.equals("pdf", ignoreCase = true)
 
+    val isWord: Boolean
+        get() = !isDirectory && extension.lowercase() in setOf("docx", "doc")
+
     val isOfficeDocument: Boolean
         get() = !isDirectory && extension.lowercase() in setOf("docx", "pptx", "xlsx")
 

@@ -435,6 +435,7 @@ fun BrowserScreen(
             FileRowAction.QUITAR_PROTECCION ->
                 com.voyagerfiles.security.CarpetasProtegidas.quitarProteccion(contextoProtegidas, file.path)
             FileRowAction.COMPRIMIR_VIDEO -> comprimirVideo = file
+            FileRowAction.FAVORITO -> toggleFolderBookmark(file.path)
             FileRowAction.DETAILS -> showDetailsFor = file
             FileRowAction.DELETE -> deleteRequest = FileActionTargets(listOf(file.path), fromSelection = false)
             // These entries have their own menu items and never reach this function.
@@ -859,6 +860,11 @@ fun BrowserScreen(
             if (runningOperation == null) {
                 operationResult?.let { result ->
                     val removable = result.archiveReport?.let(viewModel::canRemoveExtraction) == true
+                    // La tarjeta de resultado se cierra sola: si no, se queda tapando la lista.
+                    androidx.compose.runtime.LaunchedEffect(result) {
+                        kotlinx.coroutines.delay(4000)
+                        viewModel.dismissOperationResult()
+                    }
                     OperationResultContent(result, onDismiss = viewModel::dismissOperationResult,
                         onRemoveExtraction = if (removable) viewModel::requestExtractionRemoval else null)
                 }

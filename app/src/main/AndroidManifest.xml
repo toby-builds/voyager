@@ -75,6 +75,16 @@
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <activity
+            android:name=".ui.pdf.PdfViewerActivity"
+            android:exported="false"
+            android:label="Lector de PDF" />
+
+        <activity
+            android:name=".ui.word.WordViewerActivity"
+            android:exported="false"
+            android:label="Lector de Word" />
+
+        <activity
             android:name=".app.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"

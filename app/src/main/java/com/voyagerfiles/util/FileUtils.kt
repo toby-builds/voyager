@@ -156,11 +156,31 @@ object FileUtils {
         }
     }
 
-    fun openFile(context: Context, file: FileItem): Result<Unit> =
-        createOpenFileIntent(context, file).mapCatching { intent ->
-            if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
+    fun openFile(context: Context, file: FileItem): Result<Unit> = runCatching {
+        // Un PDF del telefono se abre con el lector del propio gestor, no con el "Abrir con"
+        // de Android.
+        if (file.isPdf && file.source == FileSource.LOCAL) {
+            val lector = Intent(context, com.voyagerfiles.ui.pdf.PdfViewerActivity::class.java)
+                .putExtra(com.voyagerfiles.ui.pdf.PdfViewerActivity.EXTRA_RUTA, file.path)
+                .putExtra(com.voyagerfiles.ui.pdf.PdfViewerActivity.EXTRA_NOMBRE, file.name)
+            if (context !is Activity) lector.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(lector)
+            return@runCatching
         }
+        // Un Word del telefono se abre con el lector del propio gestor (texto, sin depender
+        // de que haya otra app instalada).
+        if (file.isWord && file.source == FileSource.LOCAL) {
+            val lector = Intent(context, com.voyagerfiles.ui.word.WordViewerActivity::class.java)
+                .putExtra(com.voyagerfiles.ui.word.WordViewerActivity.EXTRA_RUTA, file.path)
+                .putExtra(com.voyagerfiles.ui.word.WordViewerActivity.EXTRA_NOMBRE, file.name)
+            if (context !is Activity) lector.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(lector)
+            return@runCatching
+        }
+        val intent = createOpenFileIntent(context, file).getOrThrow()
+        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
 
     fun createOpenWithIntent(context: Context, file: FileItem): Result<Intent> =
         createOpenFileIntent(context, file).map { target ->

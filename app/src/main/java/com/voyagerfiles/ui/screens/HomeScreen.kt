@@ -385,7 +385,25 @@ fun HomeScreen(
                                         .fillMaxWidth()
                                         .testTag("home-bookmark:${bookmark.id}")
                                         .combinedClickable(
-                                            onClick = { onNavigateToBrowser(bookmark.path) },
+                                            onClick = {
+                                                // Un favorito puede ser una carpeta (se entra) o un archivo
+                                                // suelto (se abre, con el lector del propio gestor si es PDF o Word).
+                                                val archivo = java.io.File(bookmark.path)
+                                                if (archivo.isFile) {
+                                                    com.voyagerfiles.util.FileUtils.openFile(
+                                                        context,
+                                                        com.voyagerfiles.data.model.FileItem(
+                                                            name = bookmark.name,
+                                                            path = bookmark.path,
+                                                            isDirectory = false,
+                                                            size = archivo.length(),
+                                                            source = FileSource.LOCAL,
+                                                        ),
+                                                    )
+                                                } else {
+                                                    onNavigateToBrowser(bookmark.path)
+                                                }
+                                            },
                                             onLongClickLabel = removeBookmarkLabel,
                                             onLongClick = { bookmarkToRemove = bookmark },
                                         )

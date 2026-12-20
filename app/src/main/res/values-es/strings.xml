@@ -321,7 +321,7 @@
     <string name="home_music">Música</string>
     <string name="home_videos">Vídeos</string>
     <string name="home_remote_connections_title">Conexiones remotas</string>
-    <string name="home_bookmarks_title">Marcadores</string>
+    <string name="home_bookmarks_title">Favoritos</string>
     <string name="home_folders_title">Carpetas</string>
     <string name="home_document_tree">Árbol de documentos</string>
     <string name="home_storage_access_framework">Marco de acceso al almacenamiento</string>
@@ -464,7 +464,7 @@
     <string name="transfer_channel">transferencias de archivos</string>
     <string name="transfer_cancelling">Cancelar transferencia</string>
     <string name="transfer_cancelled">Transferencia cancelada</string>
-    <string name="action_remove_bookmark">Eliminar de marcadores</string>
+    <string name="action_remove_bookmark">Quitar de favoritos</string>
     <string name="transfer_items_completed">%1$d de %2$d completado</string>
     <string name="transfer_completed">Terminado</string>
     <string name="transfer_finished_with_errors">Finalizado con errores</string>

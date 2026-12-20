@@ -18,6 +18,7 @@ class FileRowMenuModelTest {
                 FileRowAction.RENAME,
                 FileRowAction.HIDE,
                 FileRowAction.COMPRESS_TO_ZIP,
+                FileRowAction.FAVORITO,
                 FileRowAction.DETAILS,
                 FileRowAction.DELETE,
             ),

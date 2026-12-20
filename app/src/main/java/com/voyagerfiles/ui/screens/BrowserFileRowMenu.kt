@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.ContentCopy
@@ -63,6 +65,7 @@ enum class FileRowAction {
     EXTRACT_HERE,
     EXTRACTION_UNSUPPORTED,
     FOLDER_SHORTCUTS,
+    FAVORITO,
     PROTEGER_CARPETA,
     QUITAR_PROTECCION,
     AUDIO_TONES,
@@ -118,6 +121,9 @@ data class FileRowMenuModel(val actions: List<FileRowAction>) {
                         else FileRowAction.PROTEGER_CARPETA
                     )
                 }
+                // Favorito: un archivo suelto (no carpeta) que se guarda para tenerlo a mano
+                // en la pantalla principal.
+                if (!file.isDirectory && file.source == FileSource.LOCAL) add(FileRowAction.FAVORITO)
                 if (AudioToneInstaller.isSupported(file)) add(FileRowAction.AUDIO_TONES)
                 if (!file.isDirectory && file.source == FileSource.LOCAL && esVideo(file.name)) {
                     add(FileRowAction.COMPRIMIR_VIDEO)
@@ -239,6 +245,16 @@ internal fun BrowserFileRowMenu(
                         onBookmark = { onExpandedChange(false); onBookmark() },
                         onPin = { onExpandedChange(false); onPin() },
                         onFindDuplicates = { onExpandedChange(false); onFindDuplicates() },
+                    )
+                    FileRowAction.FAVORITO -> DropdownMenuItem(
+                        text = { Text(if (bookmarked) "Quitar de favoritos" else "Añadir a favoritos") },
+                        leadingIcon = {
+                            Icon(
+                                if (bookmarked) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = { onExpandedChange(false); onBookmark() },
                     )
                     FileRowAction.AUDIO_TONES -> AudioToneMenuItems(file) { selected, tone ->
                         onExpandedChange(false)

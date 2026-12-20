@@ -154,6 +154,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         hasStoragePermission.value = checkStoragePermission()
         viewModel.onAppForegrounded(SystemClock.elapsedRealtime())
+        // Identificador de avisos de Firebase: se pide (y se reintenta) cada vez que la app
+        // pasa al frente, igual que hace Clave, la app que si recibe avisos.
+        runCatching { com.voyagerfiles.instinct.AvisosFirebase.asegurar(this) }
     }
 
     override fun onStop() {
