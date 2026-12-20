@@ -12,27 +12,28 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 112
--rw-r--r-- 1 runner runner  3895 Dec 20 16:01 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 16:01 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 16:01 README.md
-drwxr-xr-x 4 runner runner  4096 Dec 20 16:01 app
--rw-r--r-- 1 runner runner   353 Dec 20 16:01 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 16:01 ci
--rw-r--r-- 1 runner runner   458 Dec 20 16:01 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 16:01 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 16:01 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 16:01 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 16:01 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 16:01 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 16:01 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 16:01 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 16:01 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 16:01 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 17:26 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 17:26 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 17:26 README.md
+drwxr-xr-x 4 runner runner  4096 Dec 20 17:27 app
+-rw-r--r-- 1 runner runner   353 Dec 20 17:26 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 17:26 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 17:26 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 17:26 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 17:26 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 17:26 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 17:26 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 17:26 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 17:26 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 17:26 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 17:26 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 17:26 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
+restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk]
--rw-r--r-- 1 runner runner 16496919 Dec 20 16:06 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
-ca13cd9e8568b0e2cd97021001580cc235865959271ab67307a0f29c348fd7ee  /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+-rw-r--r-- 1 runner runner 16497059 Dec 20 17:31 /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
+9201cec7ee485ab1f9f90ca192e9f54ccc8087fb961669ff3415152d09fdd903  /home/runner/work/voyager/voyager/app/build/outputs/apk/release/app-release.apk
 Performing Streamed Install
 Success
 
@@ -73,11 +74,93 @@ COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)
 + set +x
 GET /ordenes con la clave del aparato: 200
 pendientes: 0
++ echo '== archivos de prueba para los lectores'
+== archivos de prueba para los lectores
++ python3 - /home/runner/work/_temp/prueba
+pdf y docx de prueba creados
++ adb shell mkdir -p /storage/emulated/0/Download
++ adb push /home/runner/work/_temp/prueba/prueba-lector.pdf /storage/emulated/0/Download/prueba-lector.pdf
+/home/runner/work/_temp/prueba/prueba-lector.pdf: 1 file pushed, 0 skipped. 9.2 MB/s (399 bytes in 0.000s)
++ adb push /home/runner/work/_temp/prueba/prueba-lector.docx /storage/emulated/0/Download/prueba-lector.docx
+/home/runner/work/_temp/prueba/prueba-lector.docx: 1 file pushed, 0 skipped. 22.5 MB/s (852 bytes in 0.000s)
++ adb shell ls -l /storage/emulated/0/Download
+total 16
+-rw-rw---- 1 u0_a125 media_rw 852 2026-12-20 17:32 prueba-lector.docx
+-rw-rw---- 1 u0_a125 media_rw 399 2026-12-20 17:32 prueba-lector.pdf
++ echo '== lector de PDF dentro del gestor'
+== lector de PDF dentro del gestor
++ python3 ci/tocar.py Descarg --captura /home/runner/work/_temp/prueba/pantalla-descargas.png --espera 4
+intento 1: no aparece Descarg
+intento 2: no aparece Descarg
+intento 3: no aparece Descarg
+NO ENCONTRADO: Descarg
++ true
++ python3 ci/tocar.py prueba-lector.pdf --captura /home/runner/work/_temp/prueba/pantalla-pdf.png --espera 6
+intento 1: no aparece prueba-lector.pdf
+intento 2: no aparece prueba-lector.pdf
+intento 3: no aparece prueba-lector.pdf
+NO ENCONTRADO: prueba-lector.pdf
++ true
++ adb exec-out screencap -p
++ adb shell input keyevent 4
++ sleep 3
++ echo '== lector de Word dentro del gestor'
+== lector de Word dentro del gestor
++ python3 ci/tocar.py prueba-lector.docx --captura /home/runner/work/_temp/prueba/pantalla-word.png --espera 6
+intento 1: no aparece prueba-lector.docx
+intento 2: no aparece prueba-lector.docx
+intento 3: no aparece prueba-lector.docx
+NO ENCONTRADO: prueba-lector.docx
++ true
++ adb exec-out screencap -p
++ adb shell input keyevent 4
++ sleep 3
++ echo '== favoritos'
+== favoritos
++ python3 ci/tocar.py 'Mas opciones para prueba-lector.pdf' --captura /home/runner/work/_temp/prueba/pantalla-menu.png --espera 3
+intento 1: no aparece Mas opciones para prueba-lector.pdf
+intento 2: no aparece Mas opciones para prueba-lector.pdf
+intento 3: no aparece Mas opciones para prueba-lector.pdf
+NO ENCONTRADO: Mas opciones para prueba-lector.pdf
++ true
++ python3 ci/tocar.py 'Anadir a favoritos' --captura /home/runner/work/_temp/prueba/pantalla-favorito.png --espera 3
+intento 1: no aparece Anadir a favoritos
+intento 2: no aparece Anadir a favoritos
+intento 3: no aparece Anadir a favoritos
+NO ENCONTRADO: Anadir a favoritos
++ true
++ python3 ci/tocar.py 'Anadir a favoritos' --captura /home/runner/work/_temp/prueba/pantalla-favorito.png --espera 3
+intento 1: no aparece Anadir a favoritos
+intento 2: no aparece Anadir a favoritos
+intento 3: no aparece Anadir a favoritos
+NO ENCONTRADO: Anadir a favoritos
++ true
++ adb shell input keyevent 4
++ sleep 2
++ adb shell input keyevent 4
++ sleep 4
++ adb exec-out screencap -p
++ echo '== aviso de Firebase (lineas del registro)'
+== aviso de Firebase (lineas del registro)
 + adb logcat -d -v threadtime
-+ ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 198486 Dec 20 16:07 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner 156249 Dec 20 16:07 /home/runner/work/_temp/prueba/pantalla-conexiones.png
--rw-r--r-- 1 runner runner 163149 Dec 20 16:07 /home/runner/work/_temp/prueba/pantalla-explorar.png
++ grep -a Avisos:
++ tail -20
+12-20 17:32:07.706  2242  2242 I Gestor  : Avisos: app=1:873968048743:android:f10f3bf04c11dd3e5d52c2 remitente=873968048743 proyecto=calendario-toby clave=39 caracteres paquete=com.voyagerfiles
+12-20 17:32:07.708  2242  2242 I Gestor  : Avisos: pidiendo identificador a Firebase
+12-20 17:32:08.859  2242  2242 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-20 17:32:08.859  2242  2242 I Gestor  : Avisos: causa completa: java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.io.IOException: MISSING_INSTANCEID_SERVICE | 
+12-20 17:32:08.860  2242  2242 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
++ adb logcat -d -v threadtime
++ ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-descargas.png /home/runner/work/_temp/prueba/pantalla-explorar.png /home/runner/work/_temp/prueba/pantalla-favorito.png /home/runner/work/_temp/prueba/pantalla-inicio-favoritos.png /home/runner/work/_temp/prueba/pantalla-menu.png /home/runner/work/_temp/prueba/pantalla-pdf.png /home/runner/work/_temp/prueba/pantalla-word.png
+-rw-r--r-- 1 runner runner  203174 Dec 20 17:32 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner  156926 Dec 20 17:32 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner 1328929 Dec 20 17:32 /home/runner/work/_temp/prueba/pantalla-descargas.png
+-rw-r--r-- 1 runner runner  163573 Dec 20 17:32 /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner 1328727 Dec 20 17:34 /home/runner/work/_temp/prueba/pantalla-favorito.png
+-rw-r--r-- 1 runner runner 1328727 Dec 20 17:34 /home/runner/work/_temp/prueba/pantalla-inicio-favoritos.png
+-rw-r--r-- 1 runner runner 1328784 Dec 20 17:33 /home/runner/work/_temp/prueba/pantalla-menu.png
+-rw-r--r-- 1 runner runner 1328906 Dec 20 17:33 /home/runner/work/_temp/prueba/pantalla-pdf.png
+-rw-r--r-- 1 runner runner 1328906 Dec 20 17:33 /home/runner/work/_temp/prueba/pantalla-word.png
 + echo '== video de prueba'
 == video de prueba
 + adb shell 'mkdir -p '\''/storage/emulated/0/DCIM'\'''
@@ -86,12 +169,12 @@ pendientes: 0
 + '[' '!' -f ci/prueba-video.mp4 ']'
 + '[' -f ci/prueba-video.mp4 ']'
 + adb push ci/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4
-ci/prueba-video.mp4: 1 file pushed, 0 skipped. 7.3 MB/s (422920 bytes in 0.055s)
+ci/prueba-video.mp4: 1 file pushed, 0 skipped. 84.6 MB/s (422920 bytes in 0.005s)
 + echo 'video de prueba copiado al aparato'
 video de prueba copiado al aparato
 + adb shell 'ls -l '\''/storage/emulated/0/DCIM'\'''
 total 420
--rw-rw---- 1 u0_a123 media_rw 422920 2026-12-20 16:01 prueba-video.mp4
+-rw-rw---- 1 u0_a125 media_rw 422920 2026-12-20 17:26 prueba-video.mp4
 + echo '== funciones nuevas'
 == funciones nuevas
 ++ dirname ci/probar.sh
@@ -144,6 +227,7 @@ Rebautizar
 Ocultar
 Comprimir a ZIP
 Comprimir video
+Añadir a favoritos
 Detalles
 Borrar
 tocando: Comprimir video
@@ -199,12 +283,12 @@ F3 carpeta: pide la contrasena y no deja ver el contenido
 + ADMIN2=prueba-admin-cola2
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaDispositivo"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_E=9c54a810-13d9-4a49-9097-7198b853960b
++ ID_E=158c9d5f-1077-41df-bb31-d8fe5957b8ba
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/PruebaOtroAparato"},{"que":"confirmado"}],"dispositivo":"otro-aparato","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_O=caf98f55-29d2-4e5c-b2ec-b3b7ef96bcb8
-+ echo 'COLA: orden para el emulador=9c54a810-13d9-4a49-9097-7198b853960b  orden para otro aparato=caf98f55-29d2-4e5c-b2ec-b3b7ef96bcb8'
-COLA: orden para el emulador=9c54a810-13d9-4a49-9097-7198b853960b  orden para otro aparato=caf98f55-29d2-4e5c-b2ec-b3b7ef96bcb8
++ ID_O=061e0357-17a9-4681-b89f-961d992f39a7
++ echo 'COLA: orden para el emulador=158c9d5f-1077-41df-bb31-d8fe5957b8ba  orden para otro aparato=061e0357-17a9-4681-b89f-961d992f39a7'
+COLA: orden para el emulador=158c9d5f-1077-41df-bb31-d8fe5957b8ba  orden para otro aparato=061e0357-17a9-4681-b89f-961d992f39a7
 + adb shell am start -n com.voyagerfiles/.app.MainActivity
 + sleep 8
 + adb shell cmd jobscheduler run -f com.voyagerfiles 4101
@@ -218,13 +302,13 @@ COLA: la orden del emulador se ejecuto (carpeta creada)=si
 COLA: la orden de otro aparato NO se ejecuto=si
 + echo '--- recibo de la orden del emulador:'
 --- recibo de la orden del emulador:
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=9c54a810-13d9-4a49-9097-7198b853960b'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=158c9d5f-1077-41df-bb31-d8fe5957b8ba'
 + head -c 500
-{"ok":true,"recibo":{"id":"9c54a810-13d9-4a49-9097-7198b853960b","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/PruebaDispositivo"}},"dispositivo":"emulador","recibido":"2026-12-20T16:12:06.398Z"}}+ echo
+{"ok":true,"recibo":{"id":"158c9d5f-1077-41df-bb31-d8fe5957b8ba","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/PruebaDispositivo"}},"dispositivo":"emulador","recibido":"2026-12-20T17:38:20.661Z"}}+ echo
 
 + echo '--- recibo de la orden de otro aparato (debe decir no existe):'
 --- recibo de la orden de otro aparato (debe decir no existe):
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=caf98f55-29d2-4e5c-b2ec-b3b7ef96bcb8'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=061e0357-17a9-4681-b89f-961d992f39a7'
 + head -c 200
 {"ok":false,"error":"no existe"}+ echo
 
@@ -232,15 +316,14 @@ COLA: la orden de otro aparato NO se ejecuto=si
 --- lineas del gestor en el registro:
 + grep -h Gestor /home/runner/work/_temp/prueba/logcat.txt
 + tail -10
-12-20 16:07:13.672  2345  2345 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
-12-20 16:07:13.673  2345  2345 I Gestor  : Avisos: app=1:873968048743:android:f10f3bf04c11dd3e5d52c2 remitente=873968048743 proyecto=calendario-toby clave=39 caracteres
-12-20 16:07:13.673  2345  2345 I Gestor  : Avisos: paquete=com.voyagerfiles
-12-20 16:07:13.674  2345  2345 I Gestor  : Avisos: pidiendo identificador a Firebase
-12-20 16:07:14.610  2345  2345 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
-12-20 16:07:14.610  2345  2345 I Gestor  : Avisos: causa completa: java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.io.IOException: MISSING_INSTANCEID_SERVICE | 
-12-20 16:07:14.610  2345  2345 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
-12-20 16:07:15.093  2345  2419 I Gestor  : Cola: 0 ordenes pendientes
-12-20 16:07:15.098  2345  2425 I Gestor  : Cola: 0 ordenes pendientes
+12-20 17:32:07.618  2242  2242 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 17:32:07.706  2242  2242 I Gestor  : Avisos: app=1:873968048743:android:f10f3bf04c11dd3e5d52c2 remitente=873968048743 proyecto=calendario-toby clave=39 caracteres paquete=com.voyagerfiles
+12-20 17:32:07.708  2242  2242 I Gestor  : Avisos: pidiendo identificador a Firebase
+12-20 17:32:08.859  2242  2242 I Gestor  : Avisos: Firebase no entrego identificador: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-20 17:32:08.859  2242  2242 I Gestor  : Avisos: causa completa: java.io.IOException: java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE | java.io.IOException: MISSING_INSTANCEID_SERVICE | 
+12-20 17:32:08.860  2242  2242 I Gestor  : Avisos: tarea terminada, ok=false error=java.util.concurrent.ExecutionException: java.io.IOException: MISSING_INSTANCEID_SERVICE
+12-20 17:32:09.706  2242  2418 I Gestor  : Cola: 0 ordenes pendientes
+12-20 17:32:09.826  2242  2419 I Gestor  : Cola: 0 ordenes pendientes
 + echo '== buscar y mover APK (Toby maiz)'
 == buscar y mover APK (Toby maiz)
 + DESTINO='/storage/emulated/0/Toby maíz'
@@ -253,40 +336,40 @@ COLA: la orden de otro aparato NO se ejecuto=si
 + adb shell 'echo viejo > '\''/storage/emulated/0/Toby maíz/uno.apk'\'''
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"buscar_apk","reglas":[{"que":"ruta","ruta":"/storage/emulated/0"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_B=bf9d2c6f-ff68-4d23-a89f-04a600944289
++ ID_B=d6fb0fa1-f64a-4eff-99e2-b1075dc20731
 + adb shell cmd jobscheduler run -f com.voyagerfiles 4101
 Running job [FORCED]
 + sleep 20
 + echo '--- recibo de buscar_apk:'
 --- recibo de buscar_apk:
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=bf9d2c6f-ff68-4d23-a89f-04a600944289'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=d6fb0fa1-f64a-4eff-99e2-b1075dc20731'
 + head -c 900
-{"ok":true,"recibo":{"id":"bf9d2c6f-ff68-4d23-a89f-04a600944289","estado":"hecha","archivos":4,"bytes":21,"detalle":{"tipo":"buscar_apk","confirmada":true,"motivo":"encontradas 4","bytes":21,"papelera":true,"detalle":{"desde":"/storage/emulated/0","archivos":[{"ruta":"/storage/emulated/0/DCIM/uno.apk","nombre":"uno.apk","bytes":5,"carpeta":"/storage/emulated/0/DCIM","modificado":1797783146182,"delicada":false},{"ruta":"/storage/emulated/0/DCIM/dos.apk","nombre":"dos.apk","bytes":5,"carpeta":"/storage/emulated/0/DCIM","modificado":1797783146186,"delicada":false},{"ruta":"/storage/emulated/0/Documents/tres.apk","nombre":"tres.apk","bytes":5,"carpeta":"/storage/emulated/0/Documents","modificado":1797783146194,"delicada":true},{"ruta":"/storage/emulated/0/Toby maíz/uno.apk","nombre":"uno.apk","bytes":6,"carpeta":"/storage/emulated/0/Toby maíz","modificado":1797783146198,"delicada":false}],+ echo
+{"ok":true,"recibo":{"id":"d6fb0fa1-f64a-4eff-99e2-b1075dc20731","estado":"hecha","archivos":4,"bytes":21,"detalle":{"tipo":"buscar_apk","confirmada":true,"motivo":"encontradas 4","bytes":21,"papelera":true,"detalle":{"desde":"/storage/emulated/0","archivos":[{"ruta":"/storage/emulated/0/DCIM/uno.apk","nombre":"uno.apk","bytes":5,"carpeta":"/storage/emulated/0/DCIM","modificado":1797788320207,"delicada":false},{"ruta":"/storage/emulated/0/DCIM/dos.apk","nombre":"dos.apk","bytes":5,"carpeta":"/storage/emulated/0/DCIM","modificado":1797788320215,"delicada":false},{"ruta":"/storage/emulated/0/Documents/tres.apk","nombre":"tres.apk","bytes":5,"carpeta":"/storage/emulated/0/Documents","modificado":1797788320223,"delicada":true},{"ruta":"/storage/emulated/0/Toby maíz/uno.apk","nombre":"uno.apk","bytes":6,"carpeta":"/storage/emulated/0/Toby maíz","modificado":1797788320227,"delicada":false}],+ echo
 
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"mover_apk","reglas":[{"que":"destino","ruta":"/storage/emulated/0/Toby maíz"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true,"parametros":{"destino":"/storage/emulated/0/Toby maíz","origenes":["/storage/emulated/0/DCIM/uno.apk","/storage/emulated/0/DCIM/dos.apk","/storage/emulated/0/Documents/tres.apk"]}}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_M=263155ac-9587-4e12-a9af-30a3d48f4576
++ ID_M=121314d2-a5f5-4eb4-be45-df676d1eb9b4
 + adb shell cmd jobscheduler run -f com.voyagerfiles 4101
 Running job [FORCED]
 + sleep 20
 + echo '--- recibo de mover_apk:'
 --- recibo de mover_apk:
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=263155ac-9587-4e12-a9af-30a3d48f4576'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=121314d2-a5f5-4eb4-be45-df676d1eb9b4'
 + head -c 900
-{"ok":true,"recibo":{"id":"263155ac-9587-4e12-a9af-30a3d48f4576","estado":"hecha","archivos":2,"bytes":10,"detalle":{"tipo":"mover_apk","confirmada":true,"motivo":"movido","bytes":10,"papelera":true,"detalle":{"resultados":[{"ruta":"/storage/emulated/0/DCIM/uno.apk","destino":"/storage/emulated/0/Toby maíz/uno (1).apk","ok":true},{"ruta":"/storage/emulated/0/DCIM/dos.apk","destino":"/storage/emulated/0/Toby maíz/dos.apk","ok":true}],"destino":"/storage/emulated/0/Toby maíz","necesitan_confirmacion":[{"ruta":"/storage/emulated/0/Documents/tres.apk","motivo":"carpeta delicada, necesita confirmacion"}]}},"dispositivo":"emulador","recibido":"2026-12-20T16:12:48.139Z"}}+ echo
+{"ok":true,"recibo":{"id":"121314d2-a5f5-4eb4-be45-df676d1eb9b4","estado":"hecha","archivos":2,"bytes":10,"detalle":{"tipo":"mover_apk","confirmada":true,"motivo":"movido","bytes":10,"papelera":true,"detalle":{"resultados":[{"ruta":"/storage/emulated/0/DCIM/uno.apk","destino":"/storage/emulated/0/Toby maíz/uno (1).apk","ok":true},{"ruta":"/storage/emulated/0/DCIM/dos.apk","destino":"/storage/emulated/0/Toby maíz/dos.apk","ok":true}],"destino":"/storage/emulated/0/Toby maíz","necesitan_confirmacion":[{"ruta":"/storage/emulated/0/Documents/tres.apk","motivo":"carpeta delicada, necesita confirmacion"}]}},"dispositivo":"emulador","recibido":"2026-12-20T17:39:02.326Z"}}+ echo
 
 + echo '--- como quedo el destino:'
 --- como quedo el destino:
 + adb shell 'ls -l '\''/storage/emulated/0/Toby maíz'\'''
 total 24
--rw-rw---- 1 u0_a123 media_rw 5 2026-12-20 16:12 dos.apk
--rw-rw---- 1 u0_a123 media_rw 5 2026-12-20 16:12 uno (1).apk
--rw-rw---- 1 u0_a123 media_rw 6 2026-12-20 16:12 uno.apk
+-rw-rw---- 1 u0_a125 media_rw 5 2026-12-20 17:38 dos.apk
+-rw-rw---- 1 u0_a125 media_rw 5 2026-12-20 17:38 uno (1).apk
+-rw-rw---- 1 u0_a125 media_rw 6 2026-12-20 17:38 uno.apk
 + echo '--- Documents (no se debe haber tocado):'
 --- Documents (no se debe haber tocado):
 + adb shell 'ls -l /storage/emulated/0/Documents'
 total 8
--rw-rw---- 1 u0_a123 media_rw 5 2026-12-20 16:12 tres.apk
+-rw-rw---- 1 u0_a125 media_rw 5 2026-12-20 17:38 tres.apk
 + echo '== marca de Instinct y cajon de apps'
 == marca de Instinct y cajon de apps
 + RAIZ_MARCA='/storage/emulated/0/0 Marca de prueba'
@@ -296,75 +379,75 @@ total 8
 ++ crear_orden '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}'
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_R=62be526d-6632-401d-8ef8-2179e6a49dc0
-+ esperar_recibo 62be526d-6632-401d-8ef8-2179e6a49dc0
++ ID_R=4516817c-0770-4b60-b5fd-74e69b22982e
++ esperar_recibo 4516817c-0770-4b60-b5fd-74e69b22982e
 ++ seq 1 25
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=62be526d-6632-401d-8ef8-2179e6a49dc0'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=4516817c-0770-4b60-b5fd-74e69b22982e'
 + grep -q '"ok":true'
 + adb shell cmd jobscheduler run -f com.voyagerfiles 4101
 + sleep 3
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=62be526d-6632-401d-8ef8-2179e6a49dc0'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=4516817c-0770-4b60-b5fd-74e69b22982e'
 + grep -q '"ok":true'
-+ echo 'MARCA: recibo listo 62be526d-6632-401d-8ef8-2179e6a49dc0'
-MARCA: recibo listo 62be526d-6632-401d-8ef8-2179e6a49dc0
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=62be526d-6632-401d-8ef8-2179e6a49dc0'
++ echo 'MARCA: recibo listo 4516817c-0770-4b60-b5fd-74e69b22982e'
+MARCA: recibo listo 4516817c-0770-4b60-b5fd-74e69b22982e
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=4516817c-0770-4b60-b5fd-74e69b22982e'
 + head -c 260
-{"ok":true,"recibo":{"id":"62be526d-6632-401d-8ef8-2179e6a49dc0","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de p+ echo
+{"ok":true,"recibo":{"id":"4516817c-0770-4b60-b5fd-74e69b22982e","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de p+ echo
 
 + return 0
 ++ crear_orden '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Creada por Instinct"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}'
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Creada por Instinct"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_C=29659eb8-6ed5-40f8-b919-61c1b15c62b6
++ ID_C=51b0d6ea-cfb9-4276-ae48-cf17c03d53f0
 ++ crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Tocada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}'
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Tocada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_T=9b15e684-0eb6-4180-baeb-80d0e888fef2
++ ID_T=c33facc0-c647-4771-996a-52c2654df18b
 ++ crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Cambiada por Toby.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}'
 ++ curl -s -X POST -H 'x-clave: prueba-admin-cola2' -H 'content-type: application/json' -d '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Marca de prueba/Cambiada por Toby.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}' https://archivos-cola2.cesarronier.workers.dev/orden
 ++ python3 -c 'import sys,json; print(json.load(sys.stdin).get('\''orden'\'',{}).get('\''id'\'','\'''\''))'
-+ ID_X=99eba2cb-2439-42f6-ab28-fd9dbd0253d6
-+ esperar_recibo 29659eb8-6ed5-40f8-b919-61c1b15c62b6
++ ID_X=a87f33a2-d1f7-4878-b739-689b6d8168e8
++ esperar_recibo 51b0d6ea-cfb9-4276-ae48-cf17c03d53f0
 ++ seq 1 25
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=29659eb8-6ed5-40f8-b919-61c1b15c62b6'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=51b0d6ea-cfb9-4276-ae48-cf17c03d53f0'
 + grep -q '"ok":true'
 + adb shell cmd jobscheduler run -f com.voyagerfiles 4101
 + sleep 3
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=29659eb8-6ed5-40f8-b919-61c1b15c62b6'
 + grep -q '"ok":true'
-+ echo 'MARCA: recibo listo 29659eb8-6ed5-40f8-b919-61c1b15c62b6'
-MARCA: recibo listo 29659eb8-6ed5-40f8-b919-61c1b15c62b6
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=29659eb8-6ed5-40f8-b919-61c1b15c62b6'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=51b0d6ea-cfb9-4276-ae48-cf17c03d53f0'
++ echo 'MARCA: recibo listo 51b0d6ea-cfb9-4276-ae48-cf17c03d53f0'
+MARCA: recibo listo 51b0d6ea-cfb9-4276-ae48-cf17c03d53f0
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=51b0d6ea-cfb9-4276-ae48-cf17c03d53f0'
 + head -c 260
-{"ok":true,"recibo":{"id":"29659eb8-6ed5-40f8-b919-61c1b15c62b6","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de p+ echo
+{"ok":true,"recibo":{"id":"51b0d6ea-cfb9-4276-ae48-cf17c03d53f0","estado":"hecha","archivos":0,"bytes":0,"detalle":{"tipo":"crear_carpeta","confirmada":true,"motivo":"carpeta creada","bytes":0,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de p+ echo
 
 + return 0
-+ esperar_recibo 9b15e684-0eb6-4180-baeb-80d0e888fef2
++ esperar_recibo c33facc0-c647-4771-996a-52c2654df18b
 ++ seq 1 25
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=9b15e684-0eb6-4180-baeb-80d0e888fef2'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=c33facc0-c647-4771-996a-52c2654df18b'
 + grep -q '"ok":true'
-+ echo 'MARCA: recibo listo 9b15e684-0eb6-4180-baeb-80d0e888fef2'
-MARCA: recibo listo 9b15e684-0eb6-4180-baeb-80d0e888fef2
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=9b15e684-0eb6-4180-baeb-80d0e888fef2'
++ echo 'MARCA: recibo listo c33facc0-c647-4771-996a-52c2654df18b'
+MARCA: recibo listo c33facc0-c647-4771-996a-52c2654df18b
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=c33facc0-c647-4771-996a-52c2654df18b'
 + head -c 260
-{"ok":true,"recibo":{"id":"9b15e684-0eb6-4180-baeb-80d0e888fef2","estado":"hecha","archivos":1,"bytes":20,"detalle":{"tipo":"escribir","confirmada":true,"motivo":"escrito","bytes":20,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de prueba/Toca+ echo
+{"ok":true,"recibo":{"id":"c33facc0-c647-4771-996a-52c2654df18b","estado":"hecha","archivos":1,"bytes":20,"detalle":{"tipo":"escribir","confirmada":true,"motivo":"escrito","bytes":20,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de prueba/Toca+ echo
 
 + return 0
-+ esperar_recibo 99eba2cb-2439-42f6-ab28-fd9dbd0253d6
++ esperar_recibo a87f33a2-d1f7-4878-b739-689b6d8168e8
 ++ seq 1 25
 + for i in $(seq 1 25)
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=99eba2cb-2439-42f6-ab28-fd9dbd0253d6'
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=a87f33a2-d1f7-4878-b739-689b6d8168e8'
 + grep -q '"ok":true'
-+ echo 'MARCA: recibo listo 99eba2cb-2439-42f6-ab28-fd9dbd0253d6'
-MARCA: recibo listo 99eba2cb-2439-42f6-ab28-fd9dbd0253d6
-+ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=99eba2cb-2439-42f6-ab28-fd9dbd0253d6'
++ echo 'MARCA: recibo listo a87f33a2-d1f7-4878-b739-689b6d8168e8'
+MARCA: recibo listo a87f33a2-d1f7-4878-b739-689b6d8168e8
++ curl -s -H 'x-clave: prueba-admin-cola2' 'https://archivos-cola2.cesarronier.workers.dev/recibo?id=a87f33a2-d1f7-4878-b739-689b6d8168e8'
 + head -c 260
-{"ok":true,"recibo":{"id":"99eba2cb-2439-42f6-ab28-fd9dbd0253d6","estado":"hecha","archivos":1,"bytes":20,"detalle":{"tipo":"escribir","confirmada":true,"motivo":"escrito","bytes":20,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de prueba/Camb+ echo
+{"ok":true,"recibo":{"id":"a87f33a2-d1f7-4878-b739-689b6d8168e8","estado":"hecha","archivos":1,"bytes":20,"detalle":{"tipo":"escribir","confirmada":true,"motivo":"escrito","bytes":20,"papelera":true,"detalle":{"ruta":"/storage/emulated/0/0 Marca de prueba/Camb+ echo
 
 + return 0
 + adb shell 'echo cambio-de-toby >> '\''/storage/emulated/0/0 Marca de prueba/Cambiada por Toby.txt'\'''
@@ -372,9 +455,9 @@ MARCA: recibo listo 99eba2cb-2439-42f6-ab28-fd9dbd0253d6
 --- asi quedo la carpeta de la marca:
 + adb shell 'ls -l '\''/storage/emulated/0/0 Marca de prueba'\'''
 total 24
--rw-rw---- 1 u0_a123 media_rw   35 2026-12-20 16:13 Cambiada por Toby.txt
-drwxrws--- 2 u0_a123 media_rw 4096 2026-12-20 16:13 Creada por Instinct
--rw-rw---- 1 u0_a123 media_rw   20 2026-12-20 16:13 Tocada.txt
+-rw-rw---- 1 u0_a125 media_rw   35 2026-12-20 17:39 Cambiada por Toby.txt
+drwxrws--- 2 u0_a125 media_rw 4096 2026-12-20 17:39 Creada por Instinct
+-rw-rw---- 1 u0_a125 media_rw   20 2026-12-20 17:39 Tocada.txt
 + adb shell am force-stop com.voyagerfiles
 + sleep 2
 + adb shell am start -n com.voyagerfiles/.app.MainActivity
@@ -394,7 +477,7 @@ drwxrws--- 2 u0_a123 media_rw 4096 2026-12-20 16:13 Creada por Instinct
 == siembra de Koofr
 + grep -h 'Koofr sembrado' /home/runner/work/_temp/prueba/logcat.txt
 + tail -3
-12-20 16:07:13.672  2345  2345 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 17:32:07.618  2242  2242 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
