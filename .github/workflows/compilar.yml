@@ -196,7 +196,8 @@ jobs:
 
   probar:
     # Solo a mano: el emulador queda para la entrega, no para cada push.
-    if: github.event_name == 'workflow_dispatch'
+    # A mano, o con "[emulador]" en el mensaje del commit (asi no hace falta el panel).
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[emulador]')
     needs: compilar
     runs-on: ubuntu-24.04
     timeout-minutes: 30
