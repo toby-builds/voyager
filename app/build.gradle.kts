@@ -63,8 +63,9 @@ android {
     buildTypes {
         release {
             // Para aislar fallos de R8: con -Pvoyager.sinR8 el APK de release sale sin minificar.
-            isMinifyEnabled = !project.hasProperty("voyager.sinR8")
-            isShrinkResources = !project.hasProperty("voyager.sinR8")
+            val sinR8 = providers.gradleProperty("voyager.sinR8").isPresent
+            isMinifyEnabled = !sinR8
+            isShrinkResources = !sinR8
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }

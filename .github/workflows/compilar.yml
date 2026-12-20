@@ -259,7 +259,7 @@ jobs:
         # minificado. Mismo paquete, misma llave de firma, sin recorte.
         run: |
           set -o pipefail
-          bash ./gradlew --no-daemon --rerun-tasks -Pvoyager.enableAbiSplits=false -Pvoyager.sinR8=true :app:assembleRelease 2>&1 | tee build.log | tail -30
+          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false :app:assembleRelease 2>&1 | tail -30
 
       - name: Reiniciar adb antes de lanzar el emulador
         run: |
@@ -393,7 +393,7 @@ jobs:
       - name: Compilar el APK de prueba
         run: |
           set -o pipefail
-          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false :app:assembleRelease 2>&1 | tail -30
+          bash ./gradlew --no-daemon --rerun-tasks -Pvoyager.enableAbiSplits=false -Pvoyager.sinR8=true :app:assembleRelease 2>&1 | tee build.log | tail -30
 
       - name: Reiniciar adb antes de lanzar el emulador
         run: |
