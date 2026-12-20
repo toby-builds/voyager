@@ -78,12 +78,17 @@ jobs:
             echo "STORE_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
             echo "KEY_ALIAS=$(cat "$RUNNER_TEMP/firma/alias.txt")"
             echo "KEY_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            # Voyager lee estos nombres para firmar la version de release.
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/firma/llave.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
+            echo "ANDROID_KEY_ALIAS=$(cat "$RUNNER_TEMP/firma/alias.txt")"
+            echo "ANDROID_KEY_PASSWORD=$(cat "$RUNNER_TEMP/firma/pass.txt")"
           } >> "$GITHUB_ENV"
 
       - name: Compilar
         run: |
           set -o pipefail
-          bash ./gradlew --no-daemon :app:assembleRelease 2>&1 | tee build.log
+          bash ./gradlew --no-daemon -Pvoyager.enableAbiSplits=false :app:assembleRelease 2>&1 | tee build.log
 
       - name: Mandar el fallo a la cola
         if: always()
@@ -152,7 +157,8 @@ jobs:
         if: success()
         run: |
           set -e
-          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          apk=$(find app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
+          if [ -z "$apk" ]; then apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1); fi
           echo "APK: $apk"
           test -n "$apk"
           ls -l "$apk"
@@ -174,7 +180,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          apk=$(find app/build/outputs/apk/release -name '*.apk' ! -name '*unsigned*' | head -1)
+          if [ -z "$apk" ]; then apk=$(find app/build/outputs/apk/release -name '*.apk' | head -1); fi
           test -n "$apk"
           ls -l "$apk"
           git config user.name "compilador"

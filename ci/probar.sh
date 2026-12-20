@@ -49,8 +49,9 @@ timeout 300 bash -c 'until adb shell pm path android | grep -q package; do sleep
 adb root || true
 adb shell settings put global window_animation_scale 0 || true
 
-apk=$(ls -1 "$raiz"/apk/*.apk 2>/dev/null | head -1)
-if [ -z "$apk" ]; then apk=$(find "$raiz" -name '*.apk' 2>/dev/null | head -1); fi
+apk=$(ls -1 "$raiz"/apk/*.apk 2>/dev/null | grep -v unsigned | head -1)
+if [ -z "$apk" ]; then apk=$(ls -1 "$raiz"/apk/*.apk 2>/dev/null | head -1); fi
+if [ -z "$apk" ]; then apk=$(find "$raiz" -name '*.apk' ! -name '*unsigned*' 2>/dev/null | head -1); fi
 echo "APK encontrado: [$apk]"
 if [ -z "$apk" ]; then echo "NO HAY APK PARA INSTALAR"; exit 1; fi
 ls -l "$apk"
