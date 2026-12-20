@@ -28,10 +28,12 @@ object Trabajo {
             // Si falla la purga no se pierde nada: se reintenta en la proxima vuelta.
         }
         for (orden in ordenes) {
-            if (orden.tipo == "contar") {
-                contar(context, orden)
-            } else {
-                ejecutarGeneral(context, orden)
+            when (orden.tipo) {
+                "contar" -> contar(context, orden)
+                // Subir va en su propio servicio: un archivo grande no cabe en el rato que el
+                // sistema le da a un trabajo en segundo plano.
+                "subir" -> subir(context, orden)
+                else -> ejecutarGeneral(context, orden)
             }
         }
     }
@@ -79,6 +81,60 @@ object Trabajo {
             "Gestor",
             "Recibo: id=" + orden.id + " tipo=" + orden.tipo + " estado=" + estado +
                 " archivos=" + resultado.archivos + " bytes=" + resultado.bytes + " enviado=" + enviado
+        )
+    }
+
+    private fun subir(context: Context, orden: Orden) {
+        if (!tieneAcceso(context)) {
+            Cola.enviarRecibo(
+                orden.id, "necesita_permiso", 0, 0L,
+                JSONObject().put("motivo", "falta el acceso a todos los archivos")
+            )
+            Avisos.mostrar(
+                context,
+                "Instinct necesita permiso",
+                "Toca aqui y dale \"Acceso a todos los archivos\" para poder subir tus archivos.",
+                abrirPermiso = true
+            )
+            return
+        }
+        if (!orden.confirmado) {
+            rechazar(orden, "la orden no viene confirmada; no se subio nada")
+            return
+        }
+        // Las carpetas delicadas no se suben sin que Toby lo confirme.
+        val origenes = orden.parametros.optJSONArray("origenes") ?: JSONArray()
+        for (i in 0 until origenes.length()) {
+            val ruta = origenes.optString(i)
+            if (ruta.isNotBlank() && GuardianConfig.esDelicada(ruta)) {
+                val (archivos, bytes) = GuardianConfig.medir(ruta)
+                Cola.enviarRecibo(
+                    orden.id, "necesita_confirmacion", archivos, bytes,
+                    JSONObject().put("tipo", orden.tipo)
+                        .put("motivo", "carpeta delicada")
+                        .put("ruta", ruta)
+                        .put("archivos", archivos)
+                )
+                return
+            }
+        }
+        if (ServicioSubida.iniciar(context, orden)) {
+            Log.i("Gestor", "Subida: servicio en marcha para la orden " + orden.id)
+            return
+        }
+        // Si el sistema no deja arrancar el servicio, se sube aqui mismo.
+        val resultado = Subida.ejecutar(context, orden)
+        val detalle = JSONObject().apply {
+            put("tipo", orden.tipo)
+            put("confirmada", orden.confirmado)
+            put("motivo", resultado.motivo)
+            put("bytes", resultado.bytes)
+            put("detalle", resultado.detalle)
+        }
+        Cola.enviarRecibo(
+            orden.id,
+            if (resultado.ok) "hecha" else "rechazada",
+            resultado.archivos, resultado.bytes, detalle
         )
     }
 

@@ -29,7 +29,7 @@ object Operaciones {
 
     private val deEscritura = setOf(
         "crear_carpeta", "crear_archivo", "escribir", "renombrar", "mover", "copiar", "borrar",
-        "mover_apk"
+        "mover_apk", "subir"
     )
 
     fun necesitaConfirmacion(tipo: String): Boolean = deEscritura.contains(tipo)

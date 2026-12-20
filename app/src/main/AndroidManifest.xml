@@ -57,6 +57,11 @@
             </intent-filter>
         </service>
         <service
+            android:name=".instinct.ServicioSubida"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name=".instinct.InstinctJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />

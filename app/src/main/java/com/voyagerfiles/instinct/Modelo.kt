@@ -43,4 +43,23 @@ data class Orden(
             )
         }
     }
+
+    /** Vuelve a JSON para poder pasarla a otro proceso o servicio. */
+    fun aJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("tipo", tipo)
+        put("nota", nota)
+        put("creada", creada)
+        put("expira", expira)
+        put("confirmado", confirmado)
+        put("parametros", parametros)
+        val arreglo = JSONArray()
+        for (regla in reglas) {
+            val una = JSONObject().put("que", regla.que)
+            regla.desde?.let { una.put("desde", it) }
+            regla.ruta?.let { una.put("ruta", it) }
+            arreglo.put(una)
+        }
+        put("reglas", arreglo)
+    }
 }
