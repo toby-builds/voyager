@@ -213,32 +213,44 @@ crear_orden() {
   curl -s -X POST -H "x-clave: $ADMIN2" -H 'content-type: application/json' -d "$1" "$BASE2/orden" \
     | python3 -c "import sys,json; print(json.load(sys.stdin).get('orden',{}).get('id',''))"
 }
-# Se limpia lo que pudo quedar de otra corrida.
-adb shell "rm -rf '/storage/emulated/0/0 Creada por Instinct'" || true
-adb shell "rm -f '/storage/emulated/0/0 Tocada.txt' '/storage/emulated/0/0 Tocada y cambiada.txt'" || true
-
-ID_C=$(crear_orden '{"tipo":"crear_carpeta","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Creada por Instinct"},{"que":"confirmado"}],"dispositivo":"emulador","confirmado":true}')
-ID_T=$(crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Tocada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}')
-ID_X=$(crear_orden '{"tipo":"escribir","reglas":[{"que":"ruta","ruta":"/storage/emulated/0/0 Tocada y cambiada.txt"},{"que":"confirmado"}],"nota":"escrito por Instinct","dispositivo":"emulador","confirmado":true}')
-echo "MARCA: ordenes creada=$ID_C tocada=$ID_T cambiada=$ID_X"
+# Espera el recibo de una orden concreta: la app revisa la cola al abrirse y cuando se le fuerza
+# el trabajo, asi que se le da tiempo en vez de consultar una sola vez.
+esperar_recibo() {
+  for i in $(seq 1 25); do
+    if curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$1" | grep -q '"ok":true'; then
+      echo "MARCA: recibo listo $1"
+      curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$1" | head -c 260; echo
+      return 0
+    fi
+    adb shell cmd jobscheduler run -f com.voyagerfiles 4101 >/dev/null 2>&1 || true
+    sleep 3
+  done
+  echo "MARCA: SIN RECIBO $1"
+  return 1
+}
+RAIZ_MARCA="/storage/emulated/0/0 Marca de prueba"
+adb shell "rm -rf '$RAIZ_MARCA'" || true
 adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
 sleep 6
-adb shell cmd jobscheduler run -f com.voyagerfiles 4101 || true
-sleep 15
-for i in "$ID_C" "$ID_T" "$ID_X"; do
-  echo "--- recibo de la marca ($i):"
-  curl -s -H "x-clave: $ADMIN2" "$BASE2/recibo?id=$i" | head -c 220; echo
-done
-# Toby cambia uno de los dos archivos por fuera: su marca se tiene que apagar sola.
-adb shell "echo cambio-de-toby >> '/storage/emulated/0/0 Tocada y cambiada.txt'"
-echo "--- asi quedaron los tres en el telefono:"
-adb shell "ls -l '/storage/emulated/0' | grep '0 '" || true
+ID_R=$(crear_orden "{\"tipo\":\"crear_carpeta\",\"reglas\":[{\"que\":\"ruta\",\"ruta\":\"$RAIZ_MARCA\"},{\"que\":\"confirmado\"}],\"dispositivo\":\"emulador\",\"confirmado\":true}")
+esperar_recibo "$ID_R"
+ID_C=$(crear_orden "{\"tipo\":\"crear_carpeta\",\"reglas\":[{\"que\":\"ruta\",\"ruta\":\"$RAIZ_MARCA/Creada por Instinct\"},{\"que\":\"confirmado\"}],\"dispositivo\":\"emulador\",\"confirmado\":true}")
+ID_T=$(crear_orden "{\"tipo\":\"escribir\",\"reglas\":[{\"que\":\"ruta\",\"ruta\":\"$RAIZ_MARCA/Tocada.txt\"},{\"que\":\"confirmado\"}],\"nota\":\"escrito por Instinct\",\"dispositivo\":\"emulador\",\"confirmado\":true}")
+ID_X=$(crear_orden "{\"tipo\":\"escribir\",\"reglas\":[{\"que\":\"ruta\",\"ruta\":\"$RAIZ_MARCA/Cambiada por Toby.txt\"},{\"que\":\"confirmado\"}],\"nota\":\"escrito por Instinct\",\"dispositivo\":\"emulador\",\"confirmado\":true}")
+esperar_recibo "$ID_C"; esperar_recibo "$ID_T"; esperar_recibo "$ID_X"
+# Toby cambia uno de los tres por fuera: su marca se tiene que apagar sola.
+adb shell "echo cambio-de-toby >> '$RAIZ_MARCA/Cambiada por Toby.txt'"
+echo "--- asi quedo la carpeta de la marca:"
+adb shell "ls -l '$RAIZ_MARCA'" || true
 adb shell am force-stop com.voyagerfiles || true
 sleep 2
 adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
 sleep 8
-# Abrir el almacenamiento interno con la misma coordenada que usa la prueba de navegacion.
+# Almacenamiento interno y luego la carpeta de la marca (primera de la lista).
 adb shell input tap 540 495 || true
+sleep 6
+adb exec-out screencap -p > "$dest/marca-raiz.png" || true
+adb shell input tap 540 768 || true
 sleep 6
 adb exec-out screencap -p > "$dest/marca.png" || true
 # Cajon de apps: inicio y deslizar hacia arriba, para ver el icono nuevo.

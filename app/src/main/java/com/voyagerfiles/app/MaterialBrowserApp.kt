@@ -35,8 +35,23 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         // Avisos de Firebase: se le dice a la cola cual es el identificador de este telefono,
         // para que pueda despertarlo cuando haya trabajo (sin esperar la revision de 15 minutos).
         runCatching {
-            com.google.firebase.messaging.FirebaseMessaging.getInstance().token
-                .addOnSuccessListener { aviso -> runCatching { com.voyagerfiles.instinct.Cola.registrarAviso(aviso) } }
+            val mensajeria = com.google.firebase.messaging.FirebaseMessaging.getInstance()
+            android.util.Log.i("Gestor", "Avisos: pidiendo identificador a Firebase")
+            mensajeria.token
+                .addOnSuccessListener { aviso ->
+                    android.util.Log.i("Gestor", "Avisos: Firebase entrego el identificador (largo=" + aviso.length + ")")
+                    runCatching { com.voyagerfiles.instinct.Cola.registrarAviso(aviso) }
+                }
+                .addOnFailureListener { error ->
+                    android.util.Log.i("Gestor", "Avisos: Firebase no entrego identificador: " + (error.message ?: error.javaClass.simpleName))
+                }
+                .addOnCompleteListener { tarea ->
+                    android.util.Log.i("Gestor", "Avisos: tarea terminada, ok=" + tarea.isSuccessful +
+                        " error=" + (tarea.exception?.message ?: "ninguno"))
+                }
+        }.onFailure { error ->
+            // Si Firebase no esta inicializado (falta la configuracion) se dice claro, no en silencio.
+            android.util.Log.i("Gestor", "Avisos: no se pudo usar Firebase: " + (error.message ?: error.javaClass.simpleName))
         }
         // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
         arranque.launch {

@@ -314,6 +314,7 @@ jobs:
           done
           cp -f "$origen"/pantalla-clasica.png . 2>/dev/null || true
           cp -f "$origen"/marca.png . 2>/dev/null || true
+          cp -f "$origen"/marca-raiz.png . 2>/dev/null || true
           cp -f "$origen"/cajon-apps.png . 2>/dev/null || true
           cp -f "$origen"/logcat.txt . 2>/dev/null || true
           cp -f "$origen"/install.txt . 2>/dev/null || true

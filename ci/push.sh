@@ -34,12 +34,14 @@ timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 
 # Primero: el telefono tiene que quedar apuntado en la cola con su identificador de avisos.
 listo=no
-for i in $(seq 1 40); do
+for i in $(seq 1 80); do
   sleep 3
   if adb logcat -d -s Gestor:I | grep -q "Aviso registrado: enviado=true"; then listo=si; break; fi
 done
 echo "== registro del telefono en la cola"
-adb logcat -d -s Gestor:I | tail -20 || true
+adb logcat -d -s Gestor:I | tail -25 || true
+echo "== pistas de Firebase en el registro"
+adb logcat -d | grep -i -E "firebase|fcm|google play services|GCM" | tail -25 || true
 if [ "$listo" != "si" ]; then echo "PUSH: el telefono no se registro en la cola"; exit 1; fi
 
 # Se cierra la app del todo: sin aviso no deberia hacer nada hasta la revision de 15 minutos.
