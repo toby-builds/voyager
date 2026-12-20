@@ -55,6 +55,7 @@ object Koofr {
                 )
             }
         }
+        android.util.Log.i("Gestor", "Koofr sembrado: ya_existia=$ya servidor=$SERVIDOR")
         prefs.edit().putBoolean(LLAVE, true).apply()
     }
 }

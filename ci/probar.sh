@@ -123,6 +123,9 @@ set -ex
 adb logcat -d -v threadtime > "$dest/logcat.txt" || true
 ls -l "$dest"/pantalla-*.png || true
 
+echo "== siembra de Koofr"
+grep -h "Koofr sembrado" "$dest/logcat.txt" | tail -3 || echo "sin linea de siembra de Koofr"
+
 echo "== comprobando fallos en tiempo de ejecucion"
 if grep -E "FATAL EXCEPTION|ANR in com.voyagerfiles" "$dest/logcat.txt"; then
   echo "FALLO EN TIEMPO DE EJECUCION"
