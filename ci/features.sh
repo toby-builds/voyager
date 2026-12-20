@@ -82,6 +82,11 @@ if adb shell "[ -f '$video' ]"; then
       ui captura "$dest/f2-hecho.png"
       echo "--- lo que dice el dialogo:"
       ui dump | grep -oE "(Video comprimido|No se pudo comprimir)[^\"]{0,80}" | head -3
+      if ui dump | grep -q "Video comprimido"; then
+        echo "F2 video: el dialogo dice Video comprimido=si"
+      else
+        echo "F2 video: el dialogo dice Video comprimido=no (se quedo a medias o fallo)"
+      fi
       original=$(adb shell "stat -c %s '$video'" | tr -d '\r')
       comprimido=$(adb shell "stat -c %s '/storage/emulated/0/DCIM/prueba-video-comprimido.mp4'" 2>/dev/null | tr -d '\r')
       echo "F2 video: original=$original comprimido=$comprimido"
@@ -89,6 +94,31 @@ if adb shell "[ -f '$video' ]"; then
         echo "F2 video: bajo el peso"
       else
         echo "F2 video: NO se pudo comprobar que baje el peso"
+      fi
+      # El archivo tiene que ser un video de verdad y abrirse en el reproductor.
+      if adb pull "/storage/emulated/0/DCIM/prueba-video-comprimido.mp4" "$dest/comprimido.mp4" >/dev/null 2>&1; then
+        if command -v ffprobe >/dev/null 2>&1; then
+          duracion=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$dest/comprimido.mp4" 2>/dev/null | tr -d '\r')
+          echo "F2 video: duracion del comprimido=$duracion"
+          if [ -n "$duracion" ]; then
+            echo "F2 video: el archivo es un video valido=si"
+          else
+            echo "F2 video: el archivo es un video valido=no"
+          fi
+        else
+          echo "F2 video: no hay ffprobe en el corredor"
+        fi
+      else
+        echo "F2 video: no se pudo sacar el comprimido del aparato"
+      fi
+      adb shell am start -a android.intent.action.VIEW -t video/mp4 \
+        -d "file:///storage/emulated/0/DCIM/prueba-video-comprimido.mp4" >/dev/null 2>&1 || true
+      sleep 6
+      ui captura "$dest/f2-reproduce.png"
+      if adb logcat -d -t 400 | grep -qE "MediaPlayer.*error|Unable to instantiate|no activity found"; then
+        echo "F2 video: se abrio en el reproductor=no"
+      else
+        echo "F2 video: se abrio en el reproductor=si"
       fi
     fi
   fi
@@ -103,6 +133,7 @@ abrir_app
 # se perderia abajo, fuera de la pantalla).
 carpeta=AAAProtegida
 adb shell "mkdir -p '/storage/emulated/0/$carpeta'" || true
+adb shell "echo dentro > '/storage/emulated/0/$carpeta/adentro.txt'" || true
 ui tocar "Internal shared storage|Almacenamiento interno"
 sleep 3
 ui captura "$dest/f3-antes.png"
@@ -133,8 +164,13 @@ sleep 3
 ui captura "$dest/f3-pide-contrasena.png"
 echo "--- lo que se ve al entrar:"
 ui dump | head -20
-if [ "$protegida" = si ] && ui dump | grep -q "Contrasena" && ui dump | grep -q "Guardar"; then
-  echo "F3 carpeta: al volver a entrar pide la contrasena"
+pide=no
+ve=no
+if ui dump | grep -q "Contrasena" && ui dump | grep -q "Guardar"; then pide=si; fi
+if ui dump | grep -q "adentro.txt"; then ve=si; fi
+echo "F3 carpeta: se protegio=$protegida pide_contrasena=$pide se_ve_el_contenido=$ve"
+if [ "$protegida" = si ] && [ "$pide" = si ] && [ "$ve" = no ]; then
+  echo "F3 carpeta: pide la contrasena y no deja ver el contenido"
 else
-  echo "F3 carpeta: NO pide la contrasena al volver a entrar"
+  echo "F3 carpeta: NO queda bien"
 fi
