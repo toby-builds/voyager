@@ -143,7 +143,8 @@ fun ComprimirVideoDialog(
                             resultado = if (r.isSuccess) {
                                 textoListo + ": " + salida.name + " (" + peso(salida.length()) + ")"
                             } else {
-                                textoFallo
+                                val motivo = r.exceptionOrNull()?.message
+                                if (motivo.isNullOrBlank()) textoFallo else textoFallo + ": " + motivo
                             }
                         }
                     }

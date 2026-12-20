@@ -27,6 +27,18 @@ object CompresorVideo {
 
     class Cancelado : Exception("compresion cancelada")
 
+    fun bitrateFuente(archivo: File): Int {
+        val r = MediaMetadataRetriever()
+        return try {
+            r.setDataSource(archivo.absolutePath)
+            r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull() ?: 0
+        } catch (e: Exception) {
+            0
+        } finally {
+            runCatching { r.release() }
+        }
+    }
+
     fun medir(archivo: File): Triple<Int, Int, Long> {
         val r = MediaMetadataRetriever()
         return try {
@@ -62,6 +74,15 @@ object CompresorVideo {
         val ancho = ((anchoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
         val alto = ((altoOriginal * escala).toInt() / 2 * 2).coerceAtLeast(2)
 
+        // Bitrate: el techo de la calidad elegida, medido en bits por pixel, y nunca por encima
+        // de lo que ya trae el video. Asi el resultado siempre pesa menos que el original.
+        val fuenteBits = bitrateFuente(entrada)
+        val porPixeles = (ancho.toLong() * alto.toLong() * opciones.fps * 0.10).toLong()
+        var objetivoBits = minOf(opciones.bitrateKbps * 1000L, maxOf(200_000L, porPixeles))
+        if (fuenteBits > 0) {
+            objetivoBits = minOf(objetivoBits, maxOf(150_000L, (fuenteBits * 0.6).toLong()))
+        }
+
         val extractor = MediaExtractor()
         extractor.setDataSource(entrada.absolutePath)
         var pistaVideo = -1
@@ -88,7 +109,7 @@ object CompresorVideo {
                 MediaFormat.KEY_COLOR_FORMAT,
                 MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface
             )
-            setInteger(MediaFormat.KEY_BIT_RATE, opciones.bitrateKbps * 1000)
+            setInteger(MediaFormat.KEY_BIT_RATE, objetivoBits.toInt())
             setInteger(MediaFormat.KEY_FRAME_RATE, opciones.fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
         }
@@ -214,6 +235,10 @@ object CompresorVideo {
             runCatching { encoder.release() }
             runCatching { extractor.release() }
             runCatching { superficie.release() }
+        }
+        if (salida.length() >= entrada.length()) {
+            salida.delete()
+            throw IllegalStateException("el video ya estaba comprimido, no se pudo bajar el peso")
         }
         salida
     }
