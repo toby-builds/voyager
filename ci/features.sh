@@ -13,6 +13,9 @@ abrir_app() {
   sleep 2
   adb shell am start -n com.voyagerfiles/.app.MainActivity >/dev/null 2>&1 || true
   sleep 7
+  # Si el sistema pregunta algo (por ejemplo el permiso de notificaciones), cerrarlo.
+  ui tocar "^(ALLOW|DON'T ALLOW|Permitir|No permitir)$" >/dev/null 2>&1 || true
+  sleep 1
 }
 
 echo "== FUNCION 1: papelera (borrar y restaurar)"

@@ -61,6 +61,9 @@ timeout 300 adb install -r "$apk"
 adb shell pm list packages | grep -i toby || true
 adb shell appops set com.voyagerfiles MANAGE_EXTERNAL_STORAGE allow || true
 adb shell pm grant com.voyagerfiles android.permission.READ_MEDIA_IMAGES || true
+# Sin esto, al abrir la app sale el cartel del sistema pidiendo permiso de notificaciones
+# y tapa la pantalla de inicio, con lo que las pruebas no encuentran nada.
+adb shell pm grant com.voyagerfiles android.permission.POST_NOTIFICATIONS || true
 adb shell "mkdir -p '/sdcard/toby de prueba'" || true
 
 timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
