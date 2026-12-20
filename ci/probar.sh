@@ -66,6 +66,17 @@ adb shell "mkdir -p '/sdcard/toby de prueba'" || true
 timeout 120 adb shell am start -n com.voyagerfiles/.app.MainActivity || true
 sleep 12
 adb exec-out screencap -p > "$dest/pantalla-explorar.png" || true
+
+# La orden de prueba la crea el operador desde fuera (clave de administracion, en el dominio
+# del Worker). Si la app la ejecuto, la carpeta tiene que existir en el almacenamiento.
+sleep 8
+if adb shell "[ -d '/storage/emulated/0/Prueba Instinct' ]"; then
+  echo "COLA DE PUNTA A PUNTA: la carpeta de prueba existe, la orden se ejecuto"
+  echo "cola_punta_a_punta=si" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+else
+  echo "COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)"
+fi
+adb shell "ls -la /storage/emulated/0" > "$dest/listado.txt" || true
 # Comprobacion de la cola desde el aparato: la clave que lleva la app tiene que abrir /ordenes.
 set +x
 if [ -n "${COLA_DEVICE_KEY:-}" ]; then
