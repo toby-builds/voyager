@@ -12,29 +12,29 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 03:39 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 03:39 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 03:39 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:39 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:39 app
--rw-r--r-- 1 runner runner   284 Dec 20 03:39 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:39 ci
--rw-r--r-- 1 runner runner   458 Dec 20 03:39 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 03:39 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:39 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:39 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 03:39 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 03:39 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 03:39 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 03:39 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 03:39 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 03:39 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 03:44 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 03:44 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 03:44 README.md
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:44 apk
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:44 app
+-rw-r--r-- 1 runner runner   284 Dec 20 03:44 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:44 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 03:44 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 03:44 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:44 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:44 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 03:44 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 03:44 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 03:44 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 03:44 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 03:44 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 03:44 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
 restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
--rw-r--r-- 1 runner runner 16219797 Dec 20 03:39 /home/runner/work/voyager/voyager/apk/app-release.apk
-a63d17ce8b2a8245564c1698faf7fa7949fa8ba9a1be81a4c9487624aea83c1a  /home/runner/work/voyager/voyager/apk/app-release.apk
+-rw-r--r-- 1 runner runner 16231669 Dec 20 03:44 /home/runner/work/voyager/voyager/apk/app-release.apk
+0e4793bd7f5640ef21a5dfc117da39b757e35b41d14e8910a6aa6d893bb05467  /home/runner/work/voyager/voyager/apk/app-release.apk
 Performing Streamed Install
 Success
 
@@ -62,8 +62,13 @@ POST /recibo con la clave del aparato: 200
 + echo 'COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)'
 COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)
 + adb shell 'ls -la /storage/emulated/0'
-+ adb shell input tap 540 760
-+ sleep 4
++ adb shell input tap 540 330
++ sleep 5
++ adb exec-out screencap -p
++ adb shell input keyevent 4
++ sleep 3
++ adb shell input tap 540 1420
++ sleep 5
 + adb exec-out screencap -p
 + adb shell input keyevent 4
 + sleep 2
@@ -71,9 +76,10 @@ COLA DE PUNTA A PUNTA: la carpeta de prueba no esta (o no habia orden pendiente)
 GET /ordenes con la clave del aparato: 200
 pendientes: 0
 + adb logcat -d -v threadtime
-+ ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 153864 Dec 20 03:41 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner 147296 Dec 20 03:41 /home/runner/work/_temp/prueba/pantalla-explorar.png
++ ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner  148650 Dec 20 03:45 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner 1329878 Dec 20 03:46 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner  148650 Dec 20 03:45 /home/runner/work/_temp/prueba/pantalla-explorar.png
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
