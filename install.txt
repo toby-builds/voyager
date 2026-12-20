@@ -12,28 +12,29 @@ pwd=/home/runner/work/voyager/voyager
 raiz=/home/runner/work/voyager/voyager
 dest=/home/runner/work/_temp/prueba
 total 116
--rw-r--r-- 1 runner runner  3895 Dec 20 05:05 CONTRIBUTING.md
--rw-r--r-- 1 runner runner 35149 Dec 20 05:05 LICENSE
--rw-r--r-- 1 runner runner  9604 Dec 20 05:05 README.md
-drwxr-xr-x 2 runner runner  4096 Dec 20 05:05 apk
-drwxr-xr-x 3 runner runner  4096 Dec 20 05:05 app
--rw-r--r-- 1 runner runner   284 Dec 20 05:05 build.gradle.kts
-drwxr-xr-x 2 runner runner  4096 Dec 20 05:05 ci
--rw-r--r-- 1 runner runner   458 Dec 20 05:05 crowdin.yml
-drwxr-xr-x 6 runner runner  4096 Dec 20 05:05 docs
-drwxr-xr-x 3 runner runner  4096 Dec 20 05:05 fastlane
-drwxr-xr-x 3 runner runner  4096 Dec 20 05:05 gradle
--rw-r--r-- 1 runner runner   309 Dec 20 05:05 gradle.properties
--rwxr-xr-x 1 runner runner  8762 Dec 20 05:05 gradlew
--rw-r--r-- 1 runner runner  2966 Dec 20 05:05 gradlew.bat
-drwxr-xr-x 3 runner runner  4096 Dec 20 05:05 metadata
-drwxr-xr-x 2 runner runner  4096 Dec 20 05:05 scripts
--rw-r--r-- 1 runner runner   363 Dec 20 05:05 settings.gradle.kts
+-rw-r--r-- 1 runner runner  3895 Dec 20 05:15 CONTRIBUTING.md
+-rw-r--r-- 1 runner runner 35149 Dec 20 05:15 LICENSE
+-rw-r--r-- 1 runner runner  9604 Dec 20 05:15 README.md
+drwxr-xr-x 2 runner runner  4096 Dec 20 05:15 apk
+drwxr-xr-x 3 runner runner  4096 Dec 20 05:15 app
+-rw-r--r-- 1 runner runner   284 Dec 20 05:15 build.gradle.kts
+drwxr-xr-x 2 runner runner  4096 Dec 20 05:15 ci
+-rw-r--r-- 1 runner runner   458 Dec 20 05:15 crowdin.yml
+drwxr-xr-x 6 runner runner  4096 Dec 20 05:15 docs
+drwxr-xr-x 3 runner runner  4096 Dec 20 05:15 fastlane
+drwxr-xr-x 3 runner runner  4096 Dec 20 05:15 gradle
+-rw-r--r-- 1 runner runner   309 Dec 20 05:15 gradle.properties
+-rwxr-xr-x 1 runner runner  8762 Dec 20 05:15 gradlew
+-rw-r--r-- 1 runner runner  2966 Dec 20 05:15 gradlew.bat
+drwxr-xr-x 3 runner runner  4096 Dec 20 05:15 metadata
+drwxr-xr-x 2 runner runner  4096 Dec 20 05:15 scripts
+-rw-r--r-- 1 runner runner   363 Dec 20 05:15 settings.gradle.kts
 * daemon not running; starting now at tcp:5037
 * daemon started successfully
+restarting adbd as root
 APK encontrado: [/home/runner/work/voyager/voyager/apk/app-release.apk]
--rw-r--r-- 1 runner runner 16218969 Dec 20 05:05 /home/runner/work/voyager/voyager/apk/app-release.apk
-22fcffcd4300e6ce105f71b34a53265637c58b675e3a7cbe00e35a571bbb649c  /home/runner/work/voyager/voyager/apk/app-release.apk
+-rw-r--r-- 1 runner runner 16218969 Dec 20 05:15 /home/runner/work/voyager/voyager/apk/app-release.apk
+ccc1a39e8aa5e1c8207fd113a271378270326cab7fe535df5b7aa932f7611a14  /home/runner/work/voyager/voyager/apk/app-release.apk
 Performing Streamed Install
 Success
 
@@ -76,9 +77,9 @@ GET /ordenes con la clave del aparato: 200
 pendientes: 0
 + adb logcat -d -v threadtime
 + ls -l /home/runner/work/_temp/prueba/pantalla-carpeta.png /home/runner/work/_temp/prueba/pantalla-conexiones.png /home/runner/work/_temp/prueba/pantalla-explorar.png
--rw-r--r-- 1 runner runner 198502 Dec 20 05:07 /home/runner/work/_temp/prueba/pantalla-carpeta.png
--rw-r--r-- 1 runner runner 157132 Dec 20 05:07 /home/runner/work/_temp/prueba/pantalla-conexiones.png
--rw-r--r-- 1 runner runner 163630 Dec 20 05:07 /home/runner/work/_temp/prueba/pantalla-explorar.png
+-rw-r--r-- 1 runner runner 205703 Dec 20 05:17 /home/runner/work/_temp/prueba/pantalla-carpeta.png
+-rw-r--r-- 1 runner runner  47019 Dec 20 05:17 /home/runner/work/_temp/prueba/pantalla-conexiones.png
+-rw-r--r-- 1 runner runner 163038 Dec 20 05:17 /home/runner/work/_temp/prueba/pantalla-explorar.png
 + echo '== video de prueba'
 == video de prueba
 + adb shell 'mkdir -p '\''/storage/emulated/0/DCIM'\'''
@@ -87,12 +88,12 @@ pendientes: 0
 + '[' '!' -f ci/prueba-video.mp4 ']'
 + '[' -f ci/prueba-video.mp4 ']'
 + adb push ci/prueba-video.mp4 /storage/emulated/0/DCIM/prueba-video.mp4
-ci/prueba-video.mp4: 1 file pushed, 0 skipped. 191.1 MB/s (15244 bytes in 0.000s)
+ci/prueba-video.mp4: 1 file pushed, 0 skipped. 2.9 MB/s (422920 bytes in 0.139s)
 + echo 'video de prueba copiado al aparato'
 video de prueba copiado al aparato
 + adb shell 'ls -l '\''/storage/emulated/0/DCIM'\'''
-total 20
--rw-rw---- 1 u0_a127 media_rw 15244 2026-12-20 05:05 prueba-video.mp4
+total 420
+-rw-rw---- 1 u0_a119 media_rw 422920 2026-12-20 05:15 prueba-video.mp4
 + echo '== funciones nuevas'
 == funciones nuevas
 ++ dirname ci/probar.sh
@@ -153,11 +154,11 @@ tocando: ^(Comprimir)$
 ok
 captura: /home/runner/work/_temp/prueba/f2-hecho.png
 ok
-F2 video: original=15244 comprimido=108454
+F2 video: original=422920 comprimido=823433
 F2 video: NO se pudo comprobar que baje el peso
 == FUNCION 3: carpeta con contrasena
-NO ENCONTRADO: Internal shared storage|Almacenamiento interno
-fallo
+tocando: Internal shared storage|Almacenamiento interno
+ok
 captura: /home/runner/work/_temp/prueba/f3-antes.png
 ok
 NO ENCONTRADO: opciones para Protegida
@@ -181,7 +182,7 @@ F3 carpeta: al volver a entrar pide la contrasena
 == siembra de Koofr
 + grep -h 'Koofr sembrado' /home/runner/work/_temp/prueba/logcat.txt
 + tail -3
-12-20 05:07:18.695  2376  2376 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
+12-20 05:17:12.152  2318  2318 I Gestor  : Koofr sembrado: ya_existia=false servidor=app.koofr.net
 + echo '== comprobando fallos en tiempo de ejecucion'
 == comprobando fallos en tiempo de ejecucion
 + grep -E 'FATAL EXCEPTION|ANR in com.voyagerfiles' /home/runner/work/_temp/prueba/logcat.txt
