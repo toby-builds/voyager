@@ -26,6 +26,37 @@ object AvisosFirebase {
         if (pidiendo) return
         pidiendo = true
         val app = contexto.applicationContext
+        // Recibo antes de tocar Firebase: asi se sabe que el codigo si llego aqui, aunque
+        // despues Firebase se quede colgado y no conteste ni bien ni mal.
+        runCatching {
+            Cola.enviarRecibo(
+                "aviso-intento",
+                "aviso_intento",
+                0,
+                0L,
+                JSONObject().put("paquete", app.packageName)
+            )
+        }
+        // Si en 25 segundos Firebase no ha contestado, se dice tambien: un cuelgue no puede
+        // quedarse sin rastro.
+        Thread {
+            try {
+                Thread.sleep(25_000)
+            } catch (e: InterruptedException) {
+                return@Thread
+            }
+            if (pidiendo) {
+                runCatching {
+                    Cola.enviarRecibo(
+                        "aviso-sin-respuesta",
+                        "aviso_sin_respuesta",
+                        0,
+                        0L,
+                        JSONObject().put("segundos", 25)
+                    )
+                }
+            }
+        }.start()
         try {
             val opciones = FirebaseApp.getInstance().options
             Log.i(
