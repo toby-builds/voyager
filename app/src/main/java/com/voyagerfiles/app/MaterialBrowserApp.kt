@@ -32,6 +32,8 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         runCatching { Programacion.programar(this) }
         // Koofr como ubicacion, sembrado una sola vez (sin contrasena: se escribe en la app).
         runCatching { Koofr.sembrar(this) }
+        // Conexion de prueba (solo si existe el archivo que deja la prueba en el emulador).
+        runCatching { com.voyagerfiles.instinct.ConexionDePrueba.sembrar(this) }
         // Avisos de Firebase: se le dice a la cola cual es el identificador de este telefono,
         // para que pueda despertarlo cuando haya trabajo (sin esperar la revision de 15 minutos).
         runCatching {
