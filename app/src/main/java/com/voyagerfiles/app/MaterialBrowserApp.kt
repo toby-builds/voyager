@@ -36,6 +36,11 @@ class VoyagerApp : Application(), ViewModelStoreOwner {
         runCatching { com.voyagerfiles.instinct.ConexionDePrueba.sembrar(this) }
         // Los avisos de Firebase se piden en la pantalla principal, no aqui: al arrancar el
         // proceso el primer intento falla y no habia reintento. Ver AvisosFirebase.
+        // Consulta a la cola al abrir, directa y en hilo de fondo: no se espera al JobScheduler,
+        // que en algunos telefonos tarda o no llega a correr.
+        Thread {
+            runCatching { com.voyagerfiles.instinct.Trabajo.ejecutar(applicationContext) }
+        }.start()
         // Papelera con vencimiento: al abrir la app se borra lo que ya paso de 7 dias.
         arranque.launch {
             runCatching {

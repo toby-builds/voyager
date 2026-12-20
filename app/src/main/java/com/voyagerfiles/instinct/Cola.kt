@@ -39,8 +39,36 @@ object Cola {
             peticion("/recibo", "POST", cuerpo.toString())
             true
         } catch (e: Exception) {
+            // Antes se devolvia false sin decir nada y el fallo no se veia en ninguna parte.
+            Log.w("Gestor", "Recibo no enviado (" + estado + "): " + (e.message ?: e.javaClass.simpleName))
             false
         }
+    }
+
+    /**
+     * Lo mismo que enviarRecibo, pero en un hilo de fondo.
+     *
+     * Los avisos de Firebase llegan en el hilo principal: si desde ahi se hace la peticion de
+     * red, Android lanza NetworkOnMainThreadException y el error se perdia en silencio.
+     */
+    fun enviarReciboEnSegundoPlano(
+        id: String,
+        estado: String,
+        archivos: Int,
+        bytes: Long,
+        detalle: JSONObject
+    ) {
+        Thread {
+            runCatching { enviarRecibo(id, estado, archivos, bytes, detalle) }
+        }.start()
+    }
+
+    /** Lo mismo que registrarAviso, pero en un hilo de fondo. */
+    fun registrarAvisoEnSegundoPlano(aviso: String) {
+        if (aviso.isBlank()) return
+        Thread {
+            runCatching { registrarAviso(aviso) }
+        }.start()
     }
 
     /** Le dice a la cola cual es el identificador de avisos de este telefono. */
@@ -84,9 +112,15 @@ object Cola {
             val flujo = if (codigo in 200..299) conexion.inputStream else conexion.errorStream
             val texto = flujo?.bufferedReader()?.use { it.readText() } ?: ""
             if (codigo !in 200..299) {
+                Log.w("Gestor", "La cola contesto HTTP " + codigo + " en " + ruta + ": " + texto)
                 throw IOException("HTTP " + codigo + ": " + texto)
             }
-            return JSONObject(texto)
+            // Una respuesta vacia no es un error: se devuelve un objeto vacio y sigue.
+            if (texto.isBlank()) return JSONObject()
+            return runCatching { JSONObject(texto) }.getOrElse {
+                Log.w("Gestor", "La cola contesto algo que no es JSON en " + ruta + ": " + texto)
+                JSONObject()
+            }
         } finally {
             conexion.disconnect()
         }

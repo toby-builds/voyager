@@ -9,54 +9,89 @@ import org.json.JSONObject
 /**
  * Pide el identificador de avisos de Firebase y se lo dice a la cola.
  *
- * Se pide al volver a la pantalla principal (no al arrancar el proceso): asi se
- * reintenta cada vez que la app pasa al frente, que es como funciona la app de
- * Clave, la que si recibe avisos. Si el primer intento falla al arrancar en
- * frio, el siguiente lo vuelve a probar sin reinstalar nada.
- *
- * Cada camino manda un recibo a la cola, incluso el fallo al arrancar Firebase,
- * para que el motivo se pueda leer desde fuera sin mirar el telefono.
+ * Reglas que salieron de comparar con Clave, Recordatorios y Calendario:
+ * - Se pide al volver a la pantalla principal, no al arrancar el proceso, y se reintenta cada
+ *   vez que la app pasa al frente.
+ * - El identificador se guarda en preferencias y se reenvia a la cola en cada vuelta, asi un
+ *   fallo de red no lo pierde.
+ * - Nada de red en el hilo principal: los avisos de Firebase contestan en el hilo principal y
+ *   ahi una peticion de red lanza NetworkOnMainThreadException, que se perdia en silencio.
+ * - Cada camino deja rastro en la cola, incluso el fallo al arrancar Firebase.
  */
 object AvisosFirebase {
+
+    private const val PREFS = "gestor_avisos"
+    private const val TOKEN = "token_fcm"
+    private const val ESPERA_MAXIMA_MS = 25_000L
 
     @Volatile
     private var pidiendo = false
 
+    private fun prefs(contexto: Context) =
+        contexto.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun tokenGuardado(contexto: Context): String =
+        prefs(contexto).getString(TOKEN, "").orEmpty()
+
+    private fun guardarToken(contexto: Context, token: String) {
+        if (token.isBlank()) return
+        prefs(contexto).edit().putString(TOKEN, token).apply()
+        Log.i("Gestor", "Avisos: identificador guardado (" + token.length + " caracteres)")
+    }
+
+    /** Se llama al pasar al frente: reenvia el guardado y, si no hay, lo pide. */
     fun asegurar(contexto: Context) {
+        val app = contexto.applicationContext
+        val guardado = tokenGuardado(app)
+        if (guardado.isNotBlank()) {
+            // Ya se tenia de una sesion anterior: se manda a la cola aunque Firebase no
+            // vuelva a contestar (un fallo de red no puede dejar la cola a ciegas).
+            Cola.registrarAvisoEnSegundoPlano(guardado)
+        }
         if (pidiendo) return
         pidiendo = true
-        val app = contexto.applicationContext
-        // Recibo antes de tocar Firebase: asi se sabe que el codigo si llego aqui, aunque
-        // despues Firebase se quede colgado y no conteste ni bien ni mal.
-        runCatching {
-            Cola.enviarRecibo(
-                "aviso-intento",
-                "aviso_intento",
-                0,
-                0L,
-                JSONObject().put("paquete", app.packageName)
-            )
-        }
-        // Si en 25 segundos Firebase no ha contestado, se dice tambien: un cuelgue no puede
-        // quedarse sin rastro.
+
+        // Que el codigo si llego aqui, aunque despues Firebase se quede colgado.
+        Cola.enviarReciboEnSegundoPlano(
+            "aviso-intento",
+            "aviso_intento",
+            0,
+            0L,
+            JSONObject().put("paquete", app.packageName)
+        )
+
         Thread {
             try {
-                Thread.sleep(25_000)
+                Thread.sleep(ESPERA_MAXIMA_MS)
             } catch (e: InterruptedException) {
                 return@Thread
             }
             if (pidiendo) {
-                runCatching {
-                    Cola.enviarRecibo(
-                        "aviso-sin-respuesta",
-                        "aviso_sin_respuesta",
-                        0,
-                        0L,
-                        JSONObject().put("segundos", 25)
-                    )
-                }
+                Log.w("Gestor", "Avisos: Firebase no contesto en " + ESPERA_MAXIMA_MS / 1000 + " s")
+                Cola.enviarRecibo(
+                    "aviso-sin-respuesta",
+                    "aviso_sin_respuesta",
+                    0,
+                    0L,
+                    JSONObject().put("segundos", ESPERA_MAXIMA_MS / 1000)
+                )
             }
         }.start()
+
+        // Sin Firebase arrancado no hay nada que pedir: se dice y se sale, sin dependencias nuevas.
+        if (FirebaseApp.getApps(app).isEmpty()) {
+            pidiendo = false
+            Log.i("Gestor", "Avisos: Firebase no arranco (sin aplicacion por defecto)")
+            Cola.enviarRecibo(
+                "aviso-sin-firebase",
+                "aviso_sin_firebase",
+                0,
+                0L,
+                JSONObject().put("paquete", app.packageName).put("motivo", "FirebaseApp.getApps vacio")
+            )
+            return
+        }
+
         try {
             val opciones = FirebaseApp.getInstance().options
             Log.i(
@@ -72,7 +107,9 @@ object AvisosFirebase {
             mensajeria.token
                 .addOnSuccessListener { aviso ->
                     Log.i("Gestor", "Avisos: Firebase entrego el identificador (largo=" + aviso.length + ")")
-                    runCatching { Cola.registrarAviso(aviso) }
+                    guardarToken(app, aviso)
+                    // En hilo de fondo: este listener corre en el principal.
+                    Cola.registrarAvisoEnSegundoPlano(aviso)
                 }
                 .addOnFailureListener { error ->
                     Log.i("Gestor", "Avisos: Firebase no entrego identificador: " + (error.message ?: error.javaClass.simpleName))
@@ -87,8 +124,6 @@ object AvisosFirebase {
                     )
                 }
         } catch (error: Throwable) {
-            // Firebase ni siquiera arranco (configuracion o servicios de Google): antes esto
-            // solo se apuntaba en el registro del telefono y desde fuera no se veia nada.
             pidiendo = false
             Log.i("Gestor", "Avisos: no se pudo usar Firebase: " + (error.message ?: error.javaClass.simpleName))
             enviarFallo(app, "aviso-sin-firebase", error)
@@ -106,17 +141,15 @@ object AvisosFirebase {
             vueltas++
         }
         Log.i("Gestor", "Avisos: causa completa: " + partes)
-        runCatching {
-            Cola.enviarRecibo(
-                estado,
-                estado,
-                0,
-                0L,
-                JSONObject()
-                    .put("mensaje", error.message ?: error.javaClass.simpleName)
-                    .put("causa", partes.toString())
-                    .put("paquete", contexto.packageName)
-            )
-        }
+        Cola.enviarReciboEnSegundoPlano(
+            estado,
+            estado.replace('-', '_'),
+            0,
+            0L,
+            JSONObject()
+                .put("mensaje", error.message ?: error.javaClass.simpleName)
+                .put("causa", partes.toString())
+                .put("paquete", contexto.packageName)
+        )
     }
 }
